@@ -26,5 +26,7 @@ export function makeFigcraft(red: number, extraNode = false): Uint8Array {
   };
   if (extraNode) nodes["4"] = { id: 4, name: "Hint", type: "text", parent: 2, characters: "Hi" };
   const doc = { format: "figcraft", version: 1, name: "App", pages: [1], nodes };
-  return zipSync({ "document.json": strToU8(JSON.stringify(doc)) });
+  // A fixed timestamp keeps the bytes the same between calls; by default the zip records the current
+  // time, so two calls made a couple of seconds apart would not match.
+  return zipSync({ "document.json": strToU8(JSON.stringify(doc)) }, { mtime: new Date(2024, 0, 1) });
 }
