@@ -19,7 +19,7 @@ Requires Node.js 20 or later. Run `figdiff --help` for the same summary.
 | `--scale <number>` | Render scale for the images, 0.25 to 4. Default 1. Use 2 for sharp images on high-density screens; the report still shows each frame at its real size. Needs `--images`. |
 | `--figcraft-cli <path>` | Where to find `figcraft-cli`. Default: the `FIGCRAFT_CLI` environment variable, then `PATH`. |
 | `--json` | Print the summary and every change as JSON. |
-| `--markdown` | Print the changes as Markdown, ready for a pull request or a CI summary. Layer names are put in code spans. Cannot be combined with `--json`. |
+| `--markdown` | Print the changes as Markdown, ready for a pull request or a CI summary. Layer names and other file-controlled text use adaptive code spans, so backticks and Markdown punctuation render literally. Cannot be combined with `--json`. |
 | `--strict-ids` | Match nodes by id only. By default, nodes that have no id match on either side are paired by type and path of names, so a file whose ids changed on save still gives a readable diff. |
 | `--exit-code` | Exit with 1 when the files differ. |
 | `--help` | Show help. |
