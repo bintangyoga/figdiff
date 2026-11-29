@@ -15,7 +15,7 @@ import { extractFromGit } from "./git.js";
 import type { GitCopy } from "./git.js";
 import { init } from "./init.js";
 
-export const USAGE = `figdiff (pre-alpha)
+export const USAGE = `figdiff: review FigCraft design changes like code
 
 Usage:
   figdiff <before.figcraft> <after.figcraft> [options]
