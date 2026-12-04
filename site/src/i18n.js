@@ -51,6 +51,47 @@ const ID = {
   "Maya → Alex in “4 All set”": "Maya → Alex di “4 All set”",
   "I already have an account": "I already have an account",
   "Get started fill #0E7C66 → #ED731A": "Fill Get started #0E7C66 → #ED731A",
+  "See how it works": "Lihat cara kerjanya",
+  "Reads the file, not the picture": "Membaca file-nya, bukan gambarnya",
+  "Fills, text, auto layout, effects and variables per mode, grouped by page and frame.":
+    "Fill, teks, auto layout, efek dan variabel per mode, dikelompokkan per halaman dan frame.",
+  "Pixel by pixel": "Piksel demi piksel",
+  "See exactly what moved": "Lihat persis apa yang bergeser",
+  "Changed frames rendered with FigCraft's own engine, with a swipe and a difference view.":
+    "Frame yang berubah dirender dengan engine FigCraft sendiri, dengan tampilan geser dan selisih.",
+  "In your pull requests": "Di pull request-mu",
+  "Review where code is reviewed": "Review di tempat kode di-review",
+  "One comment per pull request on GitHub, one note per merge request on GitLab.":
+    "Satu komentar per pull request di GitHub, satu catatan per merge request di GitLab.",
+  // why figdiff
+  "Why figdiff": "Kenapa figdiff",
+  "Screenshots in a thread,": "Screenshot di thread,",
+  "or one clear list.": "atau satu daftar yang jelas.",
+  "Drag the line. On the left, how most design reviews go today. On the right, the same change read by figdiff.":
+    "Geser garisnya. Di kiri, seperti apa review desain biasanya hari ini. Di kanan, perubahan yang sama dibaca oleh figdiff.",
+  "Without figdiff": "Tanpa figdiff",
+  "With figdiff": "Dengan figdiff",
+  "Did the button change or is it my screen?": "Tombolnya berubah atau cuma layarku?",
+  "Can you send the old one again?": "Bisa kirim versi lamanya lagi?",
+  Downloads: "Unduhan",
+  "Sticky note": "Catatan tempel",
+  "Who renamed the headline layer? Nothing looks different.": "Siapa yang mengganti nama layer judul? Tidak ada yang terlihat beda.",
+  "Two screenshots": "Dua screenshot",
+  "Spot the difference, 4 frames each": "Cari bedanya, masing-masing 4 frame",
+  Review: "Review",
+  "“Looks fine to me.” Approved without opening the file.": "“Kelihatannya oke.” Disetujui tanpa membuka file-nya.",
+  "After the merge": "Setelah merge",
+  "Wait, where did the sign in link go?": "Lho, link masuknya ke mana?",
+  "4 changes": "4 perubahan",
+  "2 changes": "2 perubahan",
+  Text: "Teks",
+  "Pull request #1": "Pull request #1",
+  updated: "diperbarui",
+  "Changes seen": "Perubahan terlihat",
+  "Frames to check": "Frame yang dicek",
+  "Files uploaded": "File diunggah",
+  any: "berapa pun",
+  "Drag to compare": "Geser untuk membandingkan",
   // try
   "01 · Try it here": "01 · Coba di sini",
   "Drop two files.": "Letakkan dua file.",
@@ -118,6 +159,20 @@ const ID = {
   "Pull request comments": "Komentar pull request",
   "The GitHub Action reviews every PR that touches a design. GitLab merge requests get the same note.":
     "GitHub Action meninjau setiap PR yang menyentuh desain. Merge request di GitLab mendapat catatan yang sama.",
+  "The same comparison in the terminal, against git, as a report you can send, and in pull requests.":
+    "Perbandingan yang sama di terminal, terhadap git, sebagai laporan yang bisa dikirim, dan di pull request.",
+  "Works with": "Bekerja dengan",
+  "A comment on every pull request": "Komentar di setiap pull request",
+  "One note per merge request": "Satu catatan per merge request",
+  "Design changes as pull requests": "Perubahan desain sebagai pull request",
+  "Reads the open .figcraft format": "Membaca format .figcraft yang terbuka",
+  Terminal: "Terminal",
+  "npx figdiff, no install": "npx figdiff, tanpa instalasi",
+  Browser: "Browser",
+  "Nothing is uploaded": "Tidak ada yang diunggah",
+  "For your own scripts": "Untuk script-mu sendiri",
+  "Public repos": "Repo publik",
+  "Open any GitHub link": "Buka link GitHub apa pun",
   // action
   "04 · In your pull requests": "04 · Di pull request-mu",
   "Design review,": "Review desain,",
@@ -155,6 +210,12 @@ const ID = {
   "It writes the session hook, the Claude settings, a": "Perintah ini menulis hook sesi, pengaturan Claude,",
   "with editing rules and the Action workflow, and keeps your own files. Until the next release, copy the same files from":
     "berisi aturan edit, dan workflow Action, tanpa menimpa file-mu sendiri. Sampai rilis berikutnya, salin file yang sama dari",
+  "with editing rules and the Action workflow, and keeps your own files.":
+    "berisi aturan edit, dan workflow Action, tanpa menimpa file-mu sendiri.",
+  "Claude · design repo": "Claude · repo desain",
+  "cloud session": "sesi cloud",
+  "working…": "sedang bekerja…",
+  "Looks right. Merging.": "Sudah benar. Aku merge.",
   "How it works →": "Cara kerjanya →",
   "Example: a design change asked of Claude": "Contoh: perubahan desain yang diminta ke Claude",
   You: "Kamu",
@@ -183,6 +244,22 @@ const ID = {
   "Layers are matched by id. A weekly check against FigCraft's own CLI confirms ids survive a save.":
     "Layer dicocokkan lewat id. Pemeriksaan mingguan terhadap CLI FigCraft memastikan id bertahan setelah disimpan.",
   "Compatibility notes →": "Catatan kompatibilitas →",
+  // built for review
+  "Good to know before you start": "Perlu diketahui sebelum mulai",
+  "Built for review,": "Dibuat untuk review,",
+  "not for show.": "bukan untuk pamer.",
+  "Runs where your files already are": "Berjalan di tempat file-mu berada",
+  "The browser page uploads nothing. The CLI and the Action run on your machine or your own CI runner.":
+    "Halaman browser tidak mengunggah apa pun. CLI dan Action berjalan di mesinmu atau runner CI-mu sendiri.",
+  "Matched by node id": "Dicocokkan lewat id node",
+  "FigCraft keeps ids when it saves, so a renamed or moved layer is still the same layer.":
+    "FigCraft mempertahankan id saat menyimpan, jadi layer yang diganti nama atau dipindah tetap layer yang sama.",
+  "No FigCraft install for the list": "Tanpa instalasi FigCraft untuk daftarnya",
+  "The change list, JSON and HTML report work alone. Only images need figcraft-cli.":
+    "Daftar perubahan, JSON dan laporan HTML berjalan sendiri. Hanya gambar yang butuh figcraft-cli.",
+  "Open source, MIT": "Open source, MIT",
+  "An independent project that reads the open .figcraft format. Not affiliated with FigCraft.":
+    "Proyek independen yang membaca format .figcraft yang terbuka. Tidak berafiliasi dengan FigCraft.",
   // faq
   "07 · Questions": "07 · Pertanyaan",
   "Good to know": "Perlu diketahui",

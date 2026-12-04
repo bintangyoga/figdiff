@@ -344,6 +344,221 @@ function initMisc() {
     });
 }
 
+/* ---------- Motion and the "why" slider ---------- */
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The nav pill narrows once the page scrolls.
+function initNav() {
+  const nav = $(".nav");
+  if (!nav) return;
+  const update = () => nav.classList.toggle("scrolled", scrollY > 40);
+  addEventListener("scroll", update, { passive: true });
+  update();
+}
+
+// Screenshots in a thread (left) and the figdiff list (right), split by a line you drag.
+function initCompareSlider() {
+  const box = $("#ps");
+  if (!box) return;
+  const handle = $("#ps-handle");
+  let pos = 42;
+  const set = (v) => {
+    pos = Math.max(4, Math.min(96, v));
+    box.style.setProperty("--d", `${pos}%`);
+  };
+  const fromX = (x) => {
+    const r = box.getBoundingClientRect();
+    set(((x - r.left) / r.width) * 100);
+  };
+  set(pos);
+  let dragging = false;
+  handle.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("dragging");
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (dragging) fromX(e.clientX);
+  });
+  const stop = () => {
+    dragging = false;
+    handle.classList.remove("dragging");
+  };
+  handle.addEventListener("pointerup", stop);
+  handle.addEventListener("pointercancel", stop);
+  handle.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      set(pos + (e.key === "ArrowLeft" ? -4 : 4));
+      e.preventDefault();
+    }
+  });
+  box.addEventListener("click", (e) => {
+    if (e.target.closest(".ps-handle") || getComputedStyle(handle).display === "none") return;
+    fromX(e.clientX);
+  });
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// Thin lines in the diff colours behind the hero and the closing section. They move only while on screen.
+function initRibbons() {
+  $$("[data-ribbon]").forEach((svg, n) => {
+    const id = `ribbon-g${n}`;
+    const [c1, c2, c3] = ["--c1", "--c2", "--c3"].map(cssVar);
+    const defs = document.createElementNS(NS, "defs");
+    const grad = document.createElementNS(NS, "linearGradient");
+    for (const [k, v] of Object.entries({ id, x1: "0", y1: "0", x2: "1440", y2: "0", gradientUnits: "userSpaceOnUse" }))
+      grad.setAttribute(k, v);
+    for (const [offset, color, opacity] of [
+      ["0", c1, "0"],
+      [".2", c1, "1"],
+      [".5", c2, "1"],
+      [".8", c3, "1"],
+      ["1", c3, "0"],
+    ]) {
+      const stop = document.createElementNS(NS, "stop");
+      stop.setAttribute("offset", offset);
+      stop.setAttribute("stop-color", color);
+      stop.setAttribute("stop-opacity", opacity);
+      grad.append(stop);
+    }
+    defs.append(grad);
+    svg.append(defs);
+    const paths = [];
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("stroke", `url(#${id})`);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke-width", "1");
+      p.setAttribute("vector-effect", "non-scaling-stroke");
+      p.setAttribute("opacity", (0.25 + 0.5 * Math.sin((Math.PI * i) / 15)).toFixed(2));
+      svg.append(p);
+      paths.push(p);
+    }
+    const draw = (t) => {
+      const ph0 = (t / 12000) * Math.PI * 2;
+      const breathe = 1 + 0.12 * Math.sin(ph0 * 0.5);
+      for (let i = 0; i < 16; i++) {
+        const ph = i * 0.38 + ph0;
+        const amp = (60 + i * 6) * breathe;
+        let d = "";
+        for (let x = 0; x <= 1440; x += 24) {
+          const tt = x / 1440;
+          const env = Math.pow(Math.sin(Math.PI * tt), 1.4);
+          const y = 260 + Math.sin(tt * Math.PI * 2.2 + ph) * amp * env + Math.sin(tt * Math.PI * 5 + ph * 1.7) * 18 * env;
+          d += `${x ? "L" : "M"}${x} ${y.toFixed(1)}`;
+        }
+        paths[i].setAttribute("d", d);
+      }
+    };
+    draw(0);
+    if (reducedMotion() || !("IntersectionObserver" in window)) return;
+    let visible = false;
+    let raf = 0;
+    const loop = (now) => {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
+    }).observe(svg);
+  });
+}
+
+// Rotating ellipses in the corner of the cream panel.
+function initSpiro() {
+  const svg = $("#spiro");
+  if (!svg) return;
+  const [c1, c2, c3] = ["--c1", "--c2", "--c3"].map(cssVar);
+  const defs = document.createElementNS(NS, "defs");
+  const grad = document.createElementNS(NS, "linearGradient");
+  for (const [k, v] of Object.entries({ id: "spiro-g", x1: "0", y1: "0", x2: "520", y2: "520", gradientUnits: "userSpaceOnUse" }))
+    grad.setAttribute(k, v);
+  for (const [offset, color] of [
+    ["0", c1],
+    [".5", c2],
+    ["1", c3],
+  ]) {
+    const stop = document.createElementNS(NS, "stop");
+    stop.setAttribute("offset", offset);
+    stop.setAttribute("stop-color", color);
+    grad.append(stop);
+  }
+  defs.append(grad);
+  svg.append(defs);
+  for (let k = 0; k < 18; k++) {
+    const e = document.createElementNS(NS, "ellipse");
+    for (const [a, v] of Object.entries({
+      cx: 260,
+      cy: 260,
+      rx: 230,
+      ry: 96,
+      fill: "none",
+      stroke: "url(#spiro-g)",
+      "stroke-width": 1,
+      opacity: 0.55,
+      transform: `rotate(${k * 10} 260 260)`,
+    }))
+      e.setAttribute(a, String(v));
+    svg.append(e);
+  }
+}
+
+// The chat on the phone plays itself: your message, Claude working, Claude's answer, your reply.
+function initChat() {
+  const chat = $("#chat");
+  if (!chat || reducedMotion() || !("IntersectionObserver" in window)) return;
+  const msgs = $$(".chat-msg", chat);
+  const typing = $("#chat-typing");
+  const state = $("#chat-state");
+  chat.classList.add("anim");
+  const show = (i) => msgs[i].classList.add("show");
+  const busy = (on) => {
+    typing.classList.toggle("show", on);
+    retext(state, on ? "working…" : "cloud session");
+    state.classList.toggle("on", on);
+  };
+  const steps = [
+    [() => show(0), 1300],
+    [() => busy(true), 1800],
+    [
+      () => {
+        busy(false);
+        show(1);
+      },
+      2400,
+    ],
+    [() => show(2), 4200],
+    [() => msgs.forEach((m) => m.classList.remove("show")), 500],
+  ];
+  let i = 0;
+  let timer = 0;
+  let running = false;
+  const step = () => {
+    const [fn, wait] = steps[i];
+    fn();
+    i = (i + 1) % steps.length;
+    timer = setTimeout(step, wait);
+  };
+  // Only while the phone is on screen.
+  new IntersectionObserver((entries) => {
+    const on = entries[0].isIntersecting;
+    if (on && !running) {
+      running = true;
+      step();
+    } else if (!on && running) {
+      running = false;
+      clearTimeout(timer);
+    }
+  }).observe(chat);
+}
+
 /** The link in a drop from another tab or the address bar, if there is one. */
 function droppedLink(dt) {
   const text = dt?.getData("text/uri-list") || dt?.getData("text/plain") || "";
@@ -402,9 +617,14 @@ function initGitHubLink() {
   });
 }
 
+initNav();
 initGame();
+initCompareSlider();
 initGitHubLink();
 initTry();
 initVisual();
 initMisc();
+initRibbons();
+initSpiro();
+initChat();
 initLang();
