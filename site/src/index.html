@@ -132,6 +132,15 @@
           </label>
         </div>
         <p class="note">Images need FigCraft's renderer, so the browser shows the list of changes. For before/after images use the command line with <code>--images</code>, or the GitHub Action.</p>
+        <form class="gh-link" id="gh-link" novalidate>
+          <label class="gh-link-label" for="gh-link-input">Or open a design on GitHub</label>
+          <div class="gh-link-row">
+            <input type="text" id="gh-link-input" placeholder="github.com/owner/repo/pull/12" autocomplete="off" spellcheck="false" aria-describedby="gh-link-help gh-link-error">
+            <button type="submit" class="btn btn-primary btn-sm">Open</button>
+          </div>
+          <p class="gh-link-help" id="gh-link-help">Paste or drop a link to a public repository, pull request, compare or .figcraft file.</p>
+          <p class="gh-link-error" id="gh-link-error" role="alert" hidden></p>
+        </form>
       </div>
 
       <div class="report" id="report" aria-live="polite">

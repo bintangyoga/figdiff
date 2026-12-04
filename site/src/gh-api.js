@@ -11,7 +11,7 @@ export class GitHubError extends Error {
   constructor(message, kind, status) {
     super(message);
     this.name = "GitHubError";
-    /** "not-found" | "rate-limit" | "too-large" | "network" | "other" */
+    /** "not-found" | "rate-limit" | "too-large" | "empty" | "network" | "other" */
     this.kind = kind;
     this.status = status;
   }
@@ -50,6 +50,9 @@ export function createClient({ fetchImpl = (...a) => globalThis.fetch(...a), bas
         404,
       );
     }
+    if (res.status === 409) throw new GitHubError("This repository is empty, so there are no designs to show yet.", "empty", 409);
+    if (res.status >= 500)
+      throw new GitHubError(`GitHub is having trouble right now (error ${res.status}). Try again in a minute.`, "other", res.status);
     throw new GitHubError(`GitHub answered with an error (${res.status}).`, "other", res.status);
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error the website's modules are plain JavaScript without type declarations
-import { parseRoute, routeFromInput, routeUrl } from "../site/src/gh-route.js";
+import { parseRoute, readInput, routeFromInput, routeUrl } from "../site/src/gh-route.js";
 
 describe("/gh/ addresses", () => {
   it("reads each kind of address", () => {
@@ -45,6 +45,38 @@ describe("/gh/ addresses", () => {
     expect(routeFromInput("https://example.com/acme/app")).toBeNull();
     expect(routeFromInput("   ")).toBeNull();
     expect(routeFromInput("not a repo")).toBeNull();
+  });
+
+  it("reads clone addresses and links to this site", () => {
+    expect(routeFromInput("https://github.com/acme/app.git")).toMatchObject({ view: "repo", owner: "acme", repo: "app" });
+    expect(routeFromInput("git@github.com:acme/app.git")).toMatchObject({ view: "repo", owner: "acme", repo: "app" });
+    expect(routeFromInput("https://figdiff.bintangyoga.dev/gh/acme/app/pull/3")).toMatchObject({ view: "pull", number: 3 });
+    expect(routeFromInput("https://github.com/acme/app/blob/main/design/home.figcraft")).toMatchObject({
+      view: "blob",
+      path: "design/home.figcraft",
+    });
+  });
+
+  it("says why a pasted link cannot be opened", () => {
+    const cases: [string, RegExp][] = [
+      ["", /Paste a GitHub link first/],
+      ["not a repo", /does not look like a GitHub link/],
+      ["https://gitlab.com/acme/app/-/merge_requests/4", /GitLab link/],
+      ["https://gist.github.com/acme/123", /Gists are not supported/],
+      ["https://example.com/acme/app", /Only github\.com links/],
+      ["github.com", /Add the owner and repository/],
+      ["acme", /Add the repository name/],
+      ["https://github.com/acme/app/commit/abc123", /Commit links are not supported/],
+      ["https://github.com/acme/app/issues/5", /not this kind of GitHub page/],
+      ["https://github.com/acme/app/pull/x", /Use \/pull\/<number>/],
+      ["https://github.com/-bad/app", /not a GitHub user or organization name/],
+      ["ftp://github.com/acme/app", /does not look like a GitHub link/],
+    ];
+    for (const [text, want] of cases) {
+      const r = readInput(text);
+      expect(r.route, text).toBeUndefined();
+      expect(r.error, text).toMatch(want);
+    }
   });
 
   it("writes an address that reads back the same", () => {

@@ -1,6 +1,7 @@
 import { compareFigcraft, formatSummary } from "/lib/browser.js";
 import { renderRows, toRows } from "/report-rows.js";
 import { initLang, refresh, retext, toEn } from "/i18n.js";
+import { readInput, routeUrl } from "/gh-route.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -222,6 +223,12 @@ function initTry() {
     e.preventDefault();
     zone.classList.remove("over");
     const files = [...(e.dataTransfer?.files ?? [])];
+    // A link dropped here instead of files opens on the GitHub page.
+    if (files.length === 0) {
+      const text = droppedLink(e.dataTransfer);
+      if (text) openGitHubLink(text);
+      return;
+    }
     if (files.length >= 2) {
       readFile("before", files[0]).then(() => readFile("after", files[1]));
     } else if (files.length === 1) {
@@ -337,7 +344,66 @@ function initMisc() {
     });
 }
 
+/** The link in a drop from another tab or the address bar, if there is one. */
+function droppedLink(dt) {
+  const text = dt?.getData("text/uri-list") || dt?.getData("text/plain") || "";
+  return (
+    text
+      .split("\n")
+      .find((l) => l.trim() && !l.startsWith("#"))
+      ?.trim() ?? ""
+  );
+}
+
+let openGitHubLink = () => {};
+
+// "Or open a design on GitHub": a pasted or dropped GitHub link opens the /gh/ page for it.
+function initGitHubLink() {
+  const form = $("#gh-link");
+  if (!form) return;
+  const input = $("#gh-link-input");
+  const err = $("#gh-link-error");
+  const showError = (en) => {
+    if (!en) {
+      err.hidden = true;
+      input.removeAttribute("aria-invalid");
+      return;
+    }
+    retext(err, en);
+    err.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+  };
+  openGitHubLink = (text) => {
+    input.value = text;
+    const res = readInput(text);
+    if (res.error) {
+      showError(res.error);
+      input.focus();
+      return;
+    }
+    showError("");
+    location.assign(routeUrl(res.route));
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    openGitHubLink(input.value);
+  });
+  input.addEventListener("input", () => showError(""));
+  form.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    form.classList.add("over");
+  });
+  form.addEventListener("dragleave", () => form.classList.remove("over"));
+  form.addEventListener("drop", (e) => {
+    e.preventDefault();
+    form.classList.remove("over");
+    const text = droppedLink(e.dataTransfer);
+    if (text) openGitHubLink(text);
+  });
+}
+
 initGame();
+initGitHubLink();
 initTry();
 initVisual();
 initMisc();
