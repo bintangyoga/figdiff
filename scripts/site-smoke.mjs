@@ -35,6 +35,17 @@ for (const file of htmlFiles) {
   const here = "/" + file.slice(dist.length + 1).replace(/index\.html$/, "");
   if (/\{\{[A-Z_]+\}\}/.test(html)) fail(`${here}: unfilled placeholder ${html.match(/\{\{[A-Z_]+\}\}/)[0]}`);
   if (/<!--include:/.test(html)) fail(`${here}: unfilled include`);
+  if (!/<title>[^<]+<\/title>/.test(html)) fail(`${here}: no <title>`);
+  if (!/<meta name="description" content="[^"]{50,}"/.test(html)) fail(`${here}: no meta description (50 characters or more)`);
+  if (!/<link rel="canonical" href="https:\/\//.test(html)) fail(`${here}: no canonical link`);
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try {
+      const data = JSON.parse(m[1]);
+      if (data["@context"] !== "https://schema.org") fail(`${here}: structured data without the schema.org context`);
+    } catch (e) {
+      fail(`${here}: structured data is not valid JSON (${e.message})`);
+    }
+  }
   for (const m of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
     const url = m[1];
     if (/^(https?:|mailto:|data:)/.test(url) || url === "") continue;
@@ -58,6 +69,10 @@ for (const need of [
   "docs/cli/index.html",
   "sitemap.xml",
   "robots.txt",
+  "llms.txt",
+  "llms-full.txt",
+  "docs/quick-start.md",
+  "docs/cli.md",
   "_headers",
   "search-index.json",
   "vendor/fflate.js",
@@ -67,6 +82,33 @@ for (const need of [
 ]) {
   if (!existsSync(join(dist, need))) fail(`missing ${need}`);
 }
+
+// The home page tells search engines and AI assistants what figdiff is.
+{
+  const home = readFileSync(join(dist, "index.html"), "utf8");
+  const ld = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
+    try {
+      return JSON.parse(m[1])["@graph"] ?? [];
+    } catch {
+      return [];
+    }
+  });
+  for (const type of ["SoftwareApplication", "FAQPage", "WebSite"])
+    if (!ld.some((n) => n["@type"] === type)) fail(`index.html: no ${type} structured data`);
+  const faq = ld.find((n) => n["@type"] === "FAQPage");
+  if (faq && faq.mainEntity.length !== (home.match(/<details[ >]/g) ?? []).length)
+    fail("index.html: the FAQPage data does not match the FAQ on the page");
+}
+if (existsSync(join(dist, "llms.txt"))) {
+  const llms = readFileSync(join(dist, "llms.txt"), "utf8");
+  if (!llms.startsWith("# figdiff\n\n> ")) fail("llms.txt: should start with the title and a one-line summary");
+  for (const m of llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+    const path = new URL(m[1]).pathname;
+    if (path.endsWith(".md") && !existsSync(join(dist, path))) fail(`llms.txt: ${m[1]} points to a missing file`);
+  }
+}
+if (existsSync(join(dist, "robots.txt")) && /Disallow:\s*\/\s*$/m.test(readFileSync(join(dist, "robots.txt"), "utf8")))
+  fail("robots.txt: something is disallowed from the whole site");
 
 // The browser bundle gives the same answer as the CLI on the sample files.
 if (existsSync(join(dist, "lib/browser.js"))) {

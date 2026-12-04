@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- The website tells search engines and AI assistants what figdiff is: structured data (the app, its source code, the FAQ and, on docs pages, the article and its breadcrumb), `llms.txt` and `llms-full.txt`, every docs page as Markdown (for example `/docs/cli.md`), a `robots.txt` that names the main AI crawlers as welcome, and a sitemap with the date each page last changed. Two new questions in the FAQ: what figdiff does and how to install it.
+- The npm package's home page is now the website, with more keywords.
+
 - The website's home page takes a GitHub link: paste or drop a repository, pull request, compare or `.figcraft` file address and it opens that design on the `/gh/` page. Links it cannot open (an issue, a commit, a gist, a GitLab or other site) get a message saying what works instead.
 
 ### Changed

@@ -266,6 +266,12 @@ const ID = {
   "Are my files uploaded anywhere?": "Apakah file-ku diunggah ke suatu tempat?",
   "No. The comparison on this page runs in your browser. The CLI and the GitHub Action run on your own machine or your own CI runner.":
     "Tidak. Perbandingan di halaman ini berjalan di browser-mu. CLI dan GitHub Action berjalan di mesinmu sendiri atau runner CI-mu sendiri.",
+  "What does figdiff do?": "Apa yang dilakukan figdiff?",
+  "It compares two versions of a FigCraft design file (.figcraft) and lists what changed: layers added, removed or moved, every changed property, variables per mode, and before/after images of the changed frames. Use it in the terminal, on this page, or as a GitHub Action that comments on pull requests.":
+    "Ia membandingkan dua versi file desain FigCraft (.figcraft) dan mendaftar apa yang berubah: layer yang ditambah, dihapus atau dipindah, setiap properti yang berubah, variabel per mode, serta gambar sebelum/sesudah dari frame yang berubah. Pakai di terminal, di halaman ini, atau sebagai GitHub Action yang memberi komentar di pull request.",
+  "How do I install figdiff?": "Bagaimana cara memasang figdiff?",
+  "You don't have to. With Node.js 20 or later, run npx figdiff before.figcraft after.figcraft. To keep it, install the figdiff package from npm, or add the GitHub Action to your repository.":
+    "Tidak perlu. Dengan Node.js 20 atau lebih baru, jalankan npx figdiff before.figcraft after.figcraft. Untuk memakainya terus, pasang paket figdiff dari npm, atau tambahkan GitHub Action ke repositorimu.",
   "Do I need FigCraft installed?": "Apakah aku perlu memasang FigCraft?",
   "Not for the change list, the JSON or the HTML report. Before/after images use figcraft-cli, FigCraft's command line renderer; the GitHub Action downloads it for you.":
     "Tidak untuk daftar perubahan, JSON, atau laporan HTML. Gambar sebelum/sesudah memakai figcraft-cli, renderer command line FigCraft; GitHub Action mengunduhnya untukmu.",
