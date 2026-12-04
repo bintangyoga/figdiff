@@ -1,4 +1,4 @@
-/* figdiff site: shared styles. Dark, one accent. Fonts are self-hosted; the site makes no third-party requests. */
+/* figdiff site: shared styles. Dark, one accent, and a gradient of the diff colours (added, changed, removed). Fonts are self-hosted; the site makes no third-party requests. */
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-latin-var.woff2") format("woff2");
@@ -26,6 +26,10 @@
   --accent-ink: #0e0e0e;
   --danger: #f0524f;
   --ok: #4cc38a;
+  --c1: #4cc38a;
+  --c2: #ed731a;
+  --c3: #f0524f;
+  --g: linear-gradient(90deg, var(--c1), var(--c2) 50%, var(--c3));
   --serif: "IBM Plex Serif", ui-serif, Georgia, serif;
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
@@ -119,6 +123,13 @@ pre {
   font-family: var(--serif);
   font-weight: 300;
 }
+/* gradient text */
+.tg {
+  background: var(--g);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 /* buttons */
 .btn {
@@ -143,22 +154,48 @@ pre {
   transform: translateY(-1px);
 }
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: #fff;
+  color: #141414;
 }
 .btn-primary:hover {
-  color: var(--accent-ink);
-  box-shadow: 0 10px 30px rgba(237, 115, 26, 0.28);
+  color: #141414;
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.14);
 }
+/* glass: a soft fill with a light gradient edge */
 .btn-ghost {
-  background: transparent;
-  border-color: var(--line-2);
+  position: relative;
   color: var(--fg);
   font-weight: 500;
+  background: rgba(255, 255, 255, 0.06)
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.03));
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 6px 18px rgba(0, 0, 0, 0.18);
+}
+.btn-ghost::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.12) 80%,
+    rgba(255, 255, 255, 0.32)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 .btn-ghost:hover {
-  border-color: #4a4a4a;
-  background: var(--surface-2);
+  background-color: rgba(255, 255, 255, 0.1);
   color: var(--fg);
 }
 .btn-sm {
@@ -189,6 +226,19 @@ pre {
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  transition:
+    max-width 0.4s var(--ease),
+    background-color 0.4s;
+}
+/* The pill gets narrower once the page scrolls (home.js sets .scrolled). */
+@media (min-width: 1024px) {
+  .nav.scrolled .nav-pill {
+    max-width: 900px;
+    background: rgba(22, 22, 22, 0.6);
+  }
+  .nav.scrolled .nav-links {
+    gap: 22px;
+  }
 }
 .brand {
   display: flex;
@@ -209,6 +259,7 @@ pre {
   align-items: center;
   gap: 30px;
   font-size: 15px;
+  transition: gap 0.4s var(--ease);
 }
 .nav-links a {
   color: var(--fg-2);

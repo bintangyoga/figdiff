@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- The website has a new look: white and glass buttons, headings and accents in a gradient of the diff colours (green, orange, red), thin moving lines behind the hero and the closing section, a "Why figdiff" section where you drag a line between a design review in screenshots and the same change read by figdiff, a row of the tools figdiff works with, a cream "Built for review" panel and a phone where the Claude chat plays itself. On a phone, the four steps now show each number beside its text. The `figdiff init` card no longer says "Coming in the next release", because 0.2.0 has it.
 - The `/gh/` page says why it cannot show a design diff and what to do next: a missing pull request, branch or file (or a private repository), a pull request or comparison with no `.figcraft` file, a Git LFS file, a file that is not a FigCraft file, an empty repository, GitHub errors and network failures. Failed pages offer Try again, Open on GitHub and a box for another link.
 
 ## [0.2.0] - 2026-11-29

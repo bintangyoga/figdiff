@@ -21,13 +21,18 @@
 <!-- Hero: spot the difference -->
 <section class="hero" id="top">
   <div class="hero-glow" aria-hidden="true"></div>
+  <svg class="ribbon" data-ribbon viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="wrap hero-head">
-    <h1 class="h1 serif">Can you spot <span class="accent">what changed?</span></h1>
+    <h1 class="h1 serif">Can you spot <span class="tg">what changed?</span></h1>
     <p class="lead">Same screen, two versions. Three changes are on the surface. Tap where you see one, then let figdiff show you the rest.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#try">Try it on your files <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#how">See how it works</a>
+    </div>
   </div>
   <div class="wrap">
     <div class="stage">
-      <div class="stage-dots" aria-hidden="true"></div>
+      <div class="stage-dots" aria-hidden="true"></div><div class="stage-glow g1" aria-hidden="true"></div><div class="stage-glow g2" aria-hidden="true"></div>
       <div class="stage-in" id="game">
         <figure class="fig fig-a">
           <figcaption>Before · main</figcaption>
@@ -50,7 +55,7 @@
             <button type="button" class="btn btn-primary" id="reveal">Show me with figdiff</button>
           </div>
           <div id="game-done" hidden>
-            <p class="eyebrow accent" id="result-eyebrow">All 3. Sharp eyes.</p>
+            <p class="eyebrow tg" id="result-eyebrow">All 3. Sharp eyes.</p>
             <h2 class="result-title serif">figdiff found 6.</h2>
             <p class="result-copy">Three you can see. The other three you can't: two layer renames and a text change on a screen you weren't looking at.</p>
             <ul class="result-list" id="result-list"></ul>
@@ -62,7 +67,7 @@
         </div>
 
         <figure class="fig fig-b">
-          <figcaption class="accent">After · this PR</figcaption>
+          <figcaption class="on">After · this PR</figcaption>
           <div class="phone-frame"><div class="phone">
             <img class="phone-img" src="/img/f0-after.png" width="393" height="852" alt="Ridgeline welcome screen, after the change">
             <button type="button" class="spot" data-spot="headline" aria-label="The headline" style="left:6%;top:61.3%;width:88%;height:5%"></button>
@@ -76,6 +81,11 @@
       </div>
     </div>
     <p class="credit">Screens: the Ridgeline example that ships with FigCraft, rendered by figcraft-cli.</p>
+    <div class="feats">
+      <div class="feat"><p class="eyebrow">Every property</p><h3>Reads the file, not the picture</h3><p>Fills, text, auto layout, effects and variables per mode, grouped by page and frame.</p></div>
+      <div class="feat"><p class="eyebrow">Pixel by pixel</p><h3>See exactly what moved</h3><p>Changed frames rendered with FigCraft's own engine, with a swipe and a difference view.</p></div>
+      <div class="feat"><p class="eyebrow">In your pull requests</p><h3>Review where code is reviewed</h3><p>One comment per pull request on GitHub, one note per merge request on GitLab.</p></div>
+    </div>
   </div>
 </section>
 
@@ -88,10 +98,50 @@
   <p class="sr-only">figdiff compares added, removed, moved and reordered layers, fills, text, auto layout, strokes, effects, corner radius, variables per mode, styles and pixels.</p>
 </section>
 
+<!-- Why figdiff: chaos to order -->
+<section id="why" class="block">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Why figdiff</p>
+        <h2 class="h2 serif">Screenshots in a thread, <span class="tg">or one clear list.</span></h2>
+      </div>
+      <p class="sec-note">Drag the line. On the left, how most design reviews go today. On the right, the same change read by figdiff.</p>
+    </div>
+    <div class="ps" id="ps">
+      <div class="lay chaos">
+        <span class="slab slab-c"><i></i>Without figdiff</span>
+        <div class="cc p-a"><b>#design-review</b><span class="bub">Did the button change or is it my screen?</span><span class="bub">Can you send the old one again?</span></div>
+        <div class="cc p-b"><b>Downloads</b><span>onboarding_v3_FINAL.figcraft</span><span>onboarding_v3_FINAL_2.figcraft</span></div>
+        <div class="cc p-c"><b>Sticky note</b><span>Who renamed the headline layer? Nothing looks different.</span></div>
+        <div class="cc p-d"><b>Two screenshots</b><span class="bub">Spot the difference, 4 frames each</span></div>
+        <div class="cc p-e"><b>Review</b><span>“Looks fine to me.” Approved without opening the file.</span></div>
+        <div class="cc p-f"><b>After the merge</b><span class="bub">Wait, where did the sign in link go?</span></div>
+      </div>
+      <div class="lay order" id="ps-order">
+        <div class="grid40" aria-hidden="true"></div>
+        <span class="slab slab-o"><i></i>With figdiff</span>
+        <div class="oc q-a"><div class="t">1 Welcome <span class="okp">4 changes</span></div><div class="bar" style="--w:60%"><s></s></div><code>6.0% of pixels changed</code></div>
+        <div class="oc q-b"><div class="t">Fill <span class="okp">on screen</span></div><div class="ln"><span class="s">~</span><code>Get started: #0E7C66 → #ED731A</code></div></div>
+        <div class="oc q-c"><div class="t">Removed <span class="okp">on screen</span></div><div class="ln"><span class="s m">−</span><code>I already have an account (text)</code></div></div>
+        <div class="oc q-d"><div class="t">Text <span class="okp">on screen</span></div><div class="ln"><span class="s">~</span><code>Find your next summit → trail</code></div></div>
+        <div class="oc q-e"><div class="t">4 All set <span class="okp">2 changes</span></div><div class="bar" style="--w:8%"><s></s></div><code>0.3% of pixels: one word</code></div>
+        <div class="oc q-f"><div class="t">Pull request #1 <span class="okp">updated</span></div><code>One comment, refreshed after every push</code></div>
+      </div>
+      <button type="button" class="ps-handle" id="ps-handle" aria-label="Drag to compare"><span class="knob"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><p class="eyebrow">Changes seen</p><div class="mv"><s>3</s><i aria-hidden="true"></i></div><b class="serif tg">6</b></div>
+      <div class="metric"><p class="eyebrow">Frames to check</p><div class="mv"><s>4</s><i aria-hidden="true"></i></div><b class="serif tg">2</b></div>
+      <div class="metric"><p class="eyebrow">Files uploaded</p><div class="mv"><s>any</s><i aria-hidden="true"></i></div><b class="serif tg">0</b></div>
+    </div>
+  </div>
+</section>
+
 <!-- Try it -->
 <section id="try" class="block">
   <div class="wrap">
-    <div class="block-head">
+    <div class="sec-head">
       <div>
         <p class="eyebrow">01 · Try it here</p>
         <h2 class="h2 serif">Drop two files. <span class="muted">Get the whole story.</span></h2>
@@ -179,14 +229,15 @@
   <div class="wrap visual">
     <div class="visual-copy">
       <p class="eyebrow">02 · Visual diff</p>
-      <h2 class="h2 serif">Read it. <span class="accent">Then see it.</span></h2>
+      <h2 class="h2 serif">Read it. <span class="tg">Then see it.</span></h2>
       <p class="body">With <code>--images</code>, figdiff renders every changed frame with FigCraft's own engine and marks the pixels that moved. Drag the line.</p>
       <div class="stats">
-        <div><span class="big serif">6.0%</span><span class="stat-l">of pixels changed in “1 Welcome”</span></div>
-        <div><span class="big serif">0.3%</span><span class="stat-l">in “4 All set”: one word</span></div>
+        <div><span class="big serif tg">6.0%</span><span class="stat-l">of pixels changed in “1 Welcome”</span></div>
+        <div><span class="big serif tg">0.3%</span><span class="stat-l">in “4 All set”: one word</span></div>
       </div>
     </div>
     <div class="visual-demo">
+      <div class="stage-dots" aria-hidden="true"></div>
       <div class="seg" role="tablist" aria-label="Compare mode">
         <button type="button" role="tab" aria-selected="true" data-mode="swipe">Swipe</button>
         <button type="button" role="tab" aria-selected="false" data-mode="side">Side by side</button>
@@ -214,13 +265,23 @@
 <!-- Four ways in -->
 <section id="how" class="block">
   <div class="wrap">
-    <p class="eyebrow">03 · Four ways in</p>
-    <h2 class="h2 serif">Start with one command. <span class="muted">Grow into your workflow.</span></h2>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">03 · Four ways in</p>
+        <h2 class="h2 serif">Start with one command. <span class="muted">Grow into your workflow.</span></h2>
+      </div>
+      <p class="sec-note">The same comparison in the terminal, against git, as a report you can send, and in pull requests.</p>
+    </div>
     <div class="steps">
-      <div class="step"><div><h3>Compare two files</h3><p>A readable list, grouped by page and frame.</p><code>npx figdiff a.figcraft b.figcraft</code></div><span class="num serif" aria-hidden="true">01</span></div>
-      <div class="step"><div><h3>Against git</h3><p>Compare your working file with any branch or commit.</p><code>figdiff app.figcraft --against main</code></div><span class="num serif" aria-hidden="true">02</span></div>
-      <div class="step"><div><h3>HTML report</h3><p>One file with filters and before/after images. Send it to anyone.</p><code>--html report.html --images</code></div><span class="num serif" aria-hidden="true">03</span></div>
-      <div class="step"><div><h3>Pull request comments</h3><p>The GitHub Action reviews every PR that touches a design. GitLab merge requests get the same note.</p><code>uses: bintangyoga/figdiff@main</code></div><span class="num serif" aria-hidden="true">04</span></div>
+      <div class="step"><div class="step-t"><h3>Compare two files</h3><p>A readable list, grouped by page and frame.</p><code>npx figdiff a.figcraft b.figcraft</code></div><span class="num serif tg" aria-hidden="true">01</span></div>
+      <div class="step"><div class="step-t"><h3>Against git</h3><p>Compare your working file with any branch or commit.</p><code>figdiff app.figcraft --against main</code></div><span class="num serif tg" aria-hidden="true">02</span></div>
+      <div class="step"><div class="step-t"><h3>HTML report</h3><p>One file with filters and before/after images. Send it to anyone.</p><code>--html report.html --images</code></div><span class="num serif tg" aria-hidden="true">03</span></div>
+      <div class="step"><div class="step-t"><h3>Pull request comments</h3><p>The GitHub Action reviews every PR that touches a design. GitLab merge requests get the same note.</p><code>uses: bintangyoga/figdiff@main</code></div><span class="num serif tg" aria-hidden="true">04</span></div>
+    </div>
+    <div class="works">
+      <p class="eyebrow">Works with</p>
+      <div class="works-row"><div class="works-track"><span class="wchip"><span class="wl">GH</span><span><b>GitHub Actions</b><small>A comment on every pull request</small></span></span><span class="wchip"><span class="wl">GL</span><span><b>GitLab CI</b><small>One note per merge request</small></span></span><span class="wchip"><span class="wl">C</span><span><b>Claude Code</b><small>Design changes as pull requests</small></span></span><span class="wchip"><span class="wl">F</span><span><b>FigCraft</b><small>Reads the open .figcraft format</small></span></span><span class="works-dup" aria-hidden="true"><span class="wchip"><span class="wl">GH</span><span><b>GitHub Actions</b><small>A comment on every pull request</small></span></span><span class="wchip"><span class="wl">GL</span><span><b>GitLab CI</b><small>One note per merge request</small></span></span><span class="wchip"><span class="wl">C</span><span><b>Claude Code</b><small>Design changes as pull requests</small></span></span><span class="wchip"><span class="wl">F</span><span><b>FigCraft</b><small>Reads the open .figcraft format</small></span></span></span></div></div>
+      <div class="works-row rev"><div class="works-track"><span class="wchip"><span class="wl">$</span><span><b>Terminal</b><small>npx figdiff, no install</small></span></span><span class="wchip"><span class="wl">◐</span><span><b>Browser</b><small>Nothing is uploaded</small></span></span><span class="wchip"><span class="wl">{}</span><span><b>JSON</b><small>For your own scripts</small></span></span><span class="wchip"><span class="wl">/gh</span><span><b>Public repos</b><small>Open any GitHub link</small></span></span><span class="works-dup" aria-hidden="true"><span class="wchip"><span class="wl">$</span><span><b>Terminal</b><small>npx figdiff, no install</small></span></span><span class="wchip"><span class="wl">◐</span><span><b>Browser</b><small>Nothing is uploaded</small></span></span><span class="wchip"><span class="wl">{}</span><span><b>JSON</b><small>For your own scripts</small></span></span><span class="wchip"><span class="wl">/gh</span><span><b>Public repos</b><small>Open any GitHub link</small></span></span></span></div></div>
     </div>
   </div>
 </section>
@@ -230,7 +291,7 @@
   <div class="wrap action">
     <div class="action-copy">
       <p class="eyebrow">04 · In your pull requests</p>
-      <h2 class="h2 serif">Design review, <span class="accent">right where code review happens.</span></h2>
+      <h2 class="h2 serif">Design review, <span class="tg">right where code review happens.</span></h2>
       <ul class="ticks">
         <li>One comment per pull request, updated on every push.</li>
         <li>Before, after and difference images inline.</li>
@@ -298,37 +359,48 @@ jobs:
   <div class="wrap claude">
     <div class="claude-copy">
       <p class="eyebrow">05 · Design changes from Claude</p>
-      <h2 class="h2 serif">Ask for a change. <span class="accent">Get a pull request back.</span></h2>
+      <h2 class="h2 serif">Ask for a change. <span class="tg">Get a pull request back.</span></h2>
       <p class="body">Claude edits your <code>.figcraft</code> files in a Claude Code cloud session and opens a pull request, where figdiff shows the changes and the before/after images. Nothing runs on your computer and nothing needs hosting.</p>
       <ol class="flow">
-        <li><span class="flow-n serif" aria-hidden="true">1</span><span>Ask in plain words, in a cloud session on your design repository.</span></li>
-        <li><span class="flow-n serif" aria-hidden="true">2</span><span>The session installs figcraft-cli from the official FigCraft release, checksum checked.</span></li>
-        <li><span class="flow-n serif" aria-hidden="true">3</span><span>Claude changes the layers in place and checks its own work with figdiff.</span></li>
-        <li><span class="flow-n serif" aria-hidden="true">4</span><span>You review the pull request. Ask for revisions in the same session.</span></li>
+        <li><span class="flow-n serif tg" aria-hidden="true">1</span><span>Ask in plain words, in a cloud session on your design repository.</span></li>
+        <li><span class="flow-n serif tg" aria-hidden="true">2</span><span>The session installs figcraft-cli from the official FigCraft release, checksum checked.</span></li>
+        <li><span class="flow-n serif tg" aria-hidden="true">3</span><span>Claude changes the layers in place and checks its own work with figdiff.</span></li>
+        <li><span class="flow-n serif tg" aria-hidden="true">4</span><span>You review the pull request. Ask for revisions in the same session.</span></li>
       </ol>
       <div class="code-card">
-        <div class="code-card-head"><span>Set up a design repository</span><span class="soon">Coming in the next release</span></div>
-        <pre><code>npx figdiff init</code></pre>
+        <div class="code-card-head"><span>Set up a design repository</span><button type="button" class="btn btn-ghost btn-sm" data-copy-target="init-cmd">Copy</button></div>
+        <pre id="init-cmd"><code>npx figdiff init</code></pre>
       </div>
-      <p class="after-cards">It writes the session hook, the Claude settings, a <code>CLAUDE.md</code> with editing rules and the Action workflow, and keeps your own files. Until the next release, copy the same files from <a class="accent" href="https://github.com/bintangyoga/figdiff/tree/main/examples/claude-designer">examples/claude-designer</a>. <a class="accent" href="/docs/claude-designer/">How it works →</a></p>
+      <p class="after-cards">It writes the session hook, the Claude settings, a <code>CLAUDE.md</code> with editing rules and the Action workflow, and keeps your own files. <a class="accent" href="/docs/claude-designer/">How it works →</a></p>
     </div>
 
-    <div class="chat" aria-label="Example: a design change asked of Claude">
-      <div class="chat-msg chat-you">
-        <span class="chat-who">You</span>
-        <p>Make the Get started button green and rename it Start hiking.</p>
+    <div class="phone-chat" aria-label="Example: a design change asked of Claude">
+      <div class="pc-top">
+        <span class="pc-avatar" aria-hidden="true"><svg viewBox="40 16 176 224" width="12" height="15" fill="#141414"><path d="M106 44H84A44 44 0 0 0 40 88V168A44 44 0 0 0 84 212H106V190H84A22 22 0 0 1 62 168V88A22 22 0 0 1 84 66H106Z"/><path d="M150 44H172A44 44 0 0 1 216 88V168A44 44 0 0 1 172 212H150Z"/><rect x="117" y="16" width="22" height="224" rx="11"/></svg></span>
+        <span><b>Claude · design repo</b><small id="chat-state">cloud session</small></span>
       </div>
-      <div class="chat-msg chat-claude">
-        <span class="chat-who accent">Claude</span>
-        <ul class="chat-steps">
-          <li>Changed 2 properties in <code>design/ridgeline-onboarding.figcraft</code></li>
-          <li>Checked with <code>figdiff --against origin/main</code>: only what you asked for</li>
-          <li>Opened a pull request with before/after images</li>
-        </ul>
-        <pre class="chat-pre"><code>Page "Onboarding"
+      <div class="chat" id="chat">
+        <div class="chat-msg chat-you">
+          <span class="chat-who">You</span>
+          <p>Make the Get started button green and rename it Start hiking.</p>
+        </div>
+        <div class="typing" id="chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="chat-msg chat-claude">
+          <span class="chat-who tg">Claude</span>
+          <ul class="chat-steps">
+            <li>Changed 2 properties in <code>design/ridgeline-onboarding.figcraft</code></li>
+            <li>Checked with <code>figdiff --against origin/main</code>: only what you asked for</li>
+            <li>Opened a pull request with before/after images</li>
+          </ul>
+          <pre class="chat-pre"><code>Page "Onboarding"
   Frame "1 Welcome"
     ~ Panel › Get started: fills #ED731A → #0E7C66
     ~ Panel › Get started: characters</code></pre>
+        </div>
+        <div class="chat-msg chat-you">
+          <span class="chat-who">You</span>
+          <p>Looks right. Merging.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -337,15 +409,34 @@ jobs:
 <!-- Under the hood -->
 <section class="block">
   <div class="wrap">
-    <p class="eyebrow">06 · Under the hood</p>
-    <h2 class="h2 serif">It reads the file, <span class="muted">not just the picture.</span></h2>
-    <div class="cards">
-      <div class="card"><span class="glyph" aria-hidden="true">+ − ↳</span><h3>Structure</h3><p>Layers that were added, removed, moved to another parent or reordered.</p></div>
-      <div class="card"><span class="glyph" aria-hidden="true">~</span><h3>Every property</h3><p>Fills, text, auto layout, effects, sizes. Add <code>--tolerance 0.5</code> to skip sub-pixel noise.</p></div>
-      <div class="card"><span class="glyph" aria-hidden="true">{ }</span><h3>Variables and styles</h3><p>Design tokens compared per mode, so a changed brand color shows up once, by name.</p></div>
-      <div class="card"><span class="glyph" aria-hidden="true">▦</span><h3>Pixels</h3><p>Changed frames rendered by figcraft-cli, compared pixel by pixel.</p></div>
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">06 · Under the hood</p>
+        <h2 class="h2 serif">It reads the file, <span class="muted">not just the picture.</span></h2>
+      </div>
+      <p class="sec-note">Layers are matched by id. A weekly check against FigCraft's own CLI confirms ids survive a save. <a class="accent" href="/docs/compatibility/">Compatibility notes →</a></p>
     </div>
-    <p class="after-cards">Layers are matched by id. A weekly check against FigCraft's own CLI confirms ids survive a save. <a class="accent" href="/docs/compatibility/">Compatibility notes →</a></p>
+    <div class="cards">
+      <div class="card"><div class="card-t"><span class="glyph" aria-hidden="true">+ − ↳</span><h3 class="serif">Structure</h3></div><p>Layers that were added, removed, moved to another parent or reordered.</p></div>
+      <div class="card"><div class="card-t"><span class="glyph" aria-hidden="true">~</span><h3 class="serif">Every property</h3></div><p>Fills, text, auto layout, effects, sizes. Add <code>--tolerance 0.5</code> to skip sub-pixel noise.</p></div>
+      <div class="card"><div class="card-t"><span class="glyph" aria-hidden="true">{ }</span><h3 class="serif">Variables and styles</h3></div><p>Design tokens compared per mode, so a changed brand color shows up once, by name.</p></div>
+      <div class="card"><div class="card-t"><span class="glyph" aria-hidden="true">▦</span><h3 class="serif">Pixels</h3></div><p>Changed frames rendered by figcraft-cli, compared pixel by pixel.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Built for review -->
+<section class="cream" aria-labelledby="cream-title">
+  <div class="cream-in">
+    <div class="spiro" aria-hidden="true"><svg viewBox="0 0 520 520" id="spiro"></svg></div>
+    <p class="eyebrow">Good to know before you start</p>
+    <h2 class="h2 serif" id="cream-title">Built for review, <span class="tg">not for show.</span></h2>
+    <div class="cream-rows">
+      <div class="cream-row"><h3><i aria-hidden="true"></i>Runs where your files already are</h3><p>The browser page uploads nothing. The CLI and the Action run on your machine or your own CI runner.</p></div>
+      <div class="cream-row"><h3><i aria-hidden="true"></i>Matched by node id</h3><p>FigCraft keeps ids when it saves, so a renamed or moved layer is still the same layer.</p></div>
+      <div class="cream-row"><h3><i aria-hidden="true"></i>No FigCraft install for the list</h3><p>The change list, JSON and HTML report work alone. Only images need figcraft-cli.</p></div>
+      <div class="cream-row"><h3><i aria-hidden="true"></i>Open source, MIT</h3><p>An independent project that reads the open .figcraft format. Not affiliated with FigCraft.</p></div>
+    </div>
   </div>
 </section>
 
@@ -371,8 +462,9 @@ jobs:
 <!-- Closing CTA -->
 <section class="cta">
   <div class="cta-glow" aria-hidden="true"></div>
+  <svg class="ribbon" data-ribbon viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true"></svg>
   <div class="wrap cta-in">
-    <h2 class="h1 serif">Review design changes<br><span class="accent">like code.</span></h2>
+    <h2 class="h1 serif">Review design changes<br><span class="tg">like code.</span></h2>
     <div class="cmd">
       <code id="cmd-text"><span class="muted">$</span> npx figdiff before.figcraft after.figcraft</code>
       <button type="button" class="btn btn-primary btn-sm" id="cmd-copy">Copy</button>
