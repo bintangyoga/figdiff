@@ -1386,14 +1386,16 @@ code {
   flex: none;
   display: grid;
   place-items: center;
-  min-width: 48px;
-  height: 48px;
-  padding: 0 12px;
-  border-radius: 14px;
-  font: 500 15px var(--mono);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
   color: var(--fg);
   background: linear-gradient(135deg, rgba(76, 195, 138, 0.3), rgba(237, 115, 26, 0.24), rgba(240, 82, 79, 0.3));
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.card .glyph svg {
+  width: 28px;
+  height: 28px;
 }
 .card h3 {
   margin: 0;
@@ -1592,10 +1594,10 @@ code {
 }
 /* a phone where the chat plays itself (home.js) */
 .phone-chat {
-  flex: 0 1 340px;
+  flex: 0 1 360px;
   min-width: 0;
   width: 100%;
-  max-width: 340px;
+  max-width: 360px;
   height: 600px;
   margin: 0 auto;
   display: flex;
@@ -1641,18 +1643,19 @@ code {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  padding: 4px 2px 0;
   overflow: hidden;
 }
 .chat-msg {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-width: 92%;
-  padding: 10px 12px;
-  border-radius: 14px;
+  gap: 8px;
+  max-width: 88%;
+  padding: 12px 14px;
+  border-radius: 16px;
   background: #1c1c1c;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
   color: #ededeb;
 }
@@ -1665,7 +1668,8 @@ code {
   border: 1px solid rgba(237, 115, 26, 0.35);
 }
 .chat-claude {
-  align-self: flex-start;
+  align-self: stretch;
+  max-width: none;
 }
 .chat-who {
   font-size: 10px;
@@ -1729,32 +1733,38 @@ code {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .chat-steps li {
-  display: flex;
-  gap: 10px;
+  position: relative;
+  padding-left: 20px;
 }
 .chat-steps li::before {
   content: "✓";
+  position: absolute;
+  left: 0;
   color: var(--ok);
 }
+/* code stays inline with the sentence and wraps with it */
 .chat-steps code {
   padding: 1px 5px;
   border-radius: 6px;
   background: #2a2a2a;
   font-size: 11px;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .chat-pre {
   margin: 4px 0 0;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: #0e0e0e;
   font-size: 10.5px;
-  line-height: 1.7;
+  line-height: 1.6;
   color: #c8c8c8;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {
@@ -1856,7 +1866,7 @@ code {
     border-radius: 22px;
   }
   .phone-chat {
-    height: 560px;
+    height: 580px;
     border-radius: 38px;
     border-width: 6px;
   }
@@ -1940,6 +1950,8 @@ code {
 .lay {
   position: absolute;
   inset: 0;
+  /* each side is its own layer, so its label and cards stay on its side of the line */
+  isolation: isolate;
 }
 .chaos {
   background: #141312;
