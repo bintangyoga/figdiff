@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <!--include:head-->
-<title>figdiff: review design changes like code</title>
-<meta name="description" content="Semantic and visual diffs for FigCraft design files, in the terminal, in the browser and in pull requests. Open source.">
-<meta property="og:title" content="figdiff: review design changes like code">
+<title>figdiff: review FigCraft design changes like code</title>
+<meta name="description" content="figdiff compares two versions of a FigCraft (.figcraft) design file and shows what changed: a semantic change list and before/after images, in the terminal, in the browser and in GitHub or GitLab reviews. Open source, MIT.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="figdiff: review FigCraft design changes like code">
 <meta property="og:description" content="See exactly what changed between two versions of a FigCraft design. Open source, runs in your browser.">
 <link rel="canonical" href="{{SITE_URL}}/">
 <meta property="og:url" content="{{SITE_URL}}/">
 <meta property="og:image" content="{{SITE_URL}}/img/social-card.png">
 <meta name="twitter:card" content="summary_large_image">
+{{JSONLD}}
 <link rel="stylesheet" href="/home.css">
 <script type="importmap">{"imports":{"fflate":"/vendor/fflate.js"}}</script>
 <script type="module" src="/home.js"></script>
@@ -449,6 +451,8 @@ jobs:
     </div>
     <div class="faq-list">
       <details open><summary>Are my files uploaded anywhere?</summary><p>No. The comparison on this page runs in your browser. The CLI and the GitHub Action run on your own machine or your own CI runner.</p></details>
+      <details><summary>What does figdiff do?</summary><p>It compares two versions of a FigCraft design file (.figcraft) and lists what changed: layers added, removed or moved, every changed property, variables per mode, and before/after images of the changed frames. Use it in the terminal, on this page, or as a GitHub Action that comments on pull requests.</p></details>
+      <details><summary>How do I install figdiff?</summary><p>You don't have to. With Node.js 20 or later, run npx figdiff before.figcraft after.figcraft. To keep it, install the figdiff package from npm, or add the GitHub Action to your repository.</p></details>
       <details><summary>Do I need FigCraft installed?</summary><p>Not for the change list, the JSON or the HTML report. Before/after images use figcraft-cli, FigCraft's command line renderer; the GitHub Action downloads it for you.</p></details>
       <details><summary>How are layers matched between versions?</summary><p>By node id. FigCraft keeps ids when it saves a file, and a weekly check against figcraft-cli verifies this on FigCraft's example files.</p></details>
       <details><summary>Does it work on GitLab?</summary><p>Yes. A CI template keeps one note with the design changes on each merge request and saves HTML reports as job artifacts. It works with figdiff 0.1.0; pictures in the note are experimental.</p></details>

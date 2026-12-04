@@ -42,13 +42,24 @@
   "bugs": {
     "url": "https://github.com/bintangyoga/figdiff/issues"
   },
-  "homepage": "https://github.com/bintangyoga/figdiff#readme",
+  "homepage": "https://figdiff.bintangyoga.dev",
   "keywords": [
     "figcraft",
     "design",
     "diff",
+    "design-diff",
+    "visual-diff",
+    "visual-regression",
+    "design-review",
+    "ui-review",
+    "design-systems",
+    "design-tokens",
+    "pull-request",
+    "code-review",
     "github-action",
-    "design-systems"
+    "gitlab-ci",
+    "cli",
+    "claude-code"
   ],
   "dependencies": {
     "fflate": "^0.8.2"
