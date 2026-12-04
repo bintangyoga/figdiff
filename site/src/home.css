@@ -484,6 +484,56 @@ code {
   line-height: 1.6;
   color: var(--fg-3);
 }
+.gh-link {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.gh-link-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.gh-link-row {
+  display: flex;
+  gap: 8px;
+}
+.gh-link-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: #141414;
+  color: var(--fg);
+  font: 13px var(--mono);
+}
+.gh-link-row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.gh-link-row input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.gh-link.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+.gh-link-help,
+.gh-link-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.gh-link-help {
+  color: var(--fg-3);
+}
+.gh-link-error {
+  color: var(--danger);
+}
 .report {
   flex: 999 1 560px;
   min-width: 0;

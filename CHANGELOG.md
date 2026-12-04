@@ -4,6 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- The website's home page takes a GitHub link: paste or drop a repository, pull request, compare or `.figcraft` file address and it opens that design on the `/gh/` page. Links it cannot open (an issue, a commit, a gist, a GitLab or other site) get a message saying what works instead.
+
+### Changed
+
+- The `/gh/` page says why it cannot show a design diff and what to do next: a missing pull request, branch or file (or a private repository), a pull request or comparison with no `.figcraft` file, a Git LFS file, a file that is not a FigCraft file, an empty repository, GitHub errors and network failures. Failed pages offer Try again, Open on GitHub and a box for another link.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

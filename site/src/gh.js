@@ -1,7 +1,7 @@
 import { compareFigcraft, parseFigcraftBytes, formatSummary } from "/lib/browser.js";
 import { renderRows, toRows } from "/report-rows.js";
 import { createClient, GitHubError, rawUrl } from "/gh-api.js";
-import { isRef, parseRoute, routeFromInput, routeUrl } from "/gh-route.js";
+import { isRef, parseRoute, readInput, routeFromInput, routeUrl } from "/gh-route.js";
 import { drawFrame, framesWithIds } from "/wireframe.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -40,12 +40,24 @@ function describe(err) {
   return "Something went wrong.";
 }
 
-// ---------- start page ----------
-function home() {
-  setTitle(
-    "Look at a design on GitHub",
-    "Paste a repository, a pull request or a compare link. Nothing is uploaded: your browser reads the files straight from GitHub.",
-  );
+/** A sentence for an error, saying which part of the address GitHub did not find when it can. */
+function explain(err, r) {
+  if (!(err instanceof GitHubError) || err.kind !== "not-found") return describe(err);
+  const repo = `${r.owner}/${r.repo}`;
+  const why = "Check the address, or the repository may be private (private repositories are not supported yet).";
+  if (r.view === "pull") return `Pull request #${r.number} was not found in ${repo}. ${why}`;
+  if (r.view === "compare") return `GitHub could not find ${r.base} or ${r.head} in ${repo}. ${why}`;
+  if (r.view === "blob") return `${r.path} was not found at ${r.ref} in ${repo}. ${why}`;
+  if (r.view === "repo" && r.ref) return `${repo} was not found, or it has no branch, tag or commit called ${r.ref}. ${why}`;
+  return `${repo} was not found. ${why}`;
+}
+
+/** Whether trying the same thing again may help. */
+const retryable = (err) => !(err instanceof GitHubError) || ["network", "rate-limit", "other"].includes(err.kind);
+
+/** A text box for a GitHub link that opens the matching /gh/ page. */
+function linkForm(value = "") {
+  const wrap = el("div");
   const form = el("form", "gh-form");
   form.setAttribute("novalidate", "");
   const label = el("label", "sr-only", "GitHub repository or address");
@@ -53,6 +65,7 @@ function home() {
   const input = el("input");
   input.id = "gh-input";
   input.type = "text";
+  input.value = value;
   input.placeholder = "owner/repo, or github.com/owner/repo/pull/12";
   input.autocomplete = "off";
   input.spellcheck = false;
@@ -61,16 +74,92 @@ function home() {
   const err = message("", "error");
   err.hidden = true;
   form.append(label, input, go);
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const r = routeFromInput(input.value);
-    if (!r) {
-      err.textContent = "That does not look like a GitHub repository, pull request or compare address.";
+  const open = () => {
+    const res = readInput(input.value);
+    if (res.error) {
+      err.textContent = res.error;
       err.hidden = false;
+      input.setAttribute("aria-invalid", "true");
       return;
     }
-    location.assign(routeUrl(r));
+    location.assign(routeUrl(res.route));
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    open();
   });
+  // A link dragged in from another tab or the address bar opens straight away.
+  input.addEventListener("drop", (e) => {
+    const text = e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain");
+    if (!text) return;
+    e.preventDefault();
+    input.value =
+      text
+        .split("\n")
+        .find((l) => l.trim() && !l.startsWith("#"))
+        ?.trim() ?? "";
+    open();
+  });
+  input.addEventListener("input", () => {
+    err.hidden = true;
+    input.removeAttribute("aria-invalid");
+  });
+  wrap.append(form, err);
+  return wrap;
+}
+
+/** What to show when a page cannot be shown: the reason, and what to do next. */
+function failure(err, r) {
+  const box = el("div", "gh-fail");
+  box.append(message(explain(err, r), "error"));
+  const next = el("p", "gh-links");
+  if (retryable(err)) {
+    const again = el("button", "btn btn-ghost btn-sm", "Try again");
+    again.type = "button";
+    again.addEventListener("click", () => location.reload());
+    next.append(again, " ");
+  }
+  if (r.owner && r.repo) next.append(link(githubUrl(r), "Open on GitHub"));
+  if (next.childNodes.length) box.append(next);
+  box.append(el("h2", "gh-h", "Open another link"), linkForm());
+  return box;
+}
+
+/** The github.com address for a route. */
+function githubUrl(r) {
+  const root = `https://github.com/${encodeURIComponent(r.owner)}/${encodeURIComponent(r.repo)}`;
+  const seg = (x) => x.split("/").map(encodeURIComponent).join("/");
+  if (r.view === "pull") return `${root}/pull/${r.number}`;
+  if (r.view === "compare") return `${root}/compare/${seg(r.base)}...${seg(r.head)}`;
+  if (r.view === "blob") return `${root}/blob/${seg(r.ref)}/${seg(r.path)}`;
+  if (r.view === "repo" && r.ref) return `${root}/tree/${seg(r.ref)}`;
+  return root;
+}
+
+/** Git LFS keeps a small text pointer in the repository instead of the file. */
+const LFS = new TextEncoder().encode("version https://git-lfs");
+const isLfsPointer = (bytes) => bytes.length < 1024 && LFS.every((b, i) => bytes[i] === b);
+
+/** Reads a design, with a plain message when it is a Git LFS pointer or not a FigCraft file. */
+function readDesign(bytes, path, ref) {
+  if (isLfsPointer(bytes))
+    throw new Error(`${path} is stored with Git LFS, which this page cannot read yet. The figdiff GitHub Action and command line can.`);
+  try {
+    return parseFigcraftBytes(bytes, path);
+  } catch (err) {
+    throw new Error(
+      `figdiff could not read ${path} at ${ref}: ${describe(err)} It may not be a FigCraft file, or it may come from a newer FigCraft.`,
+    );
+  }
+}
+
+// ---------- start page ----------
+function home() {
+  setTitle(
+    "Look at a design on GitHub",
+    "Paste a repository, a pull request or a compare link. Nothing is uploaded: your browser reads the files straight from GitHub.",
+  );
+  const form = linkForm();
   const notes = el("ul", "gh-notes");
   for (const t of [
     "Public repositories only for now. Private repositories need a login, which is planned.",
@@ -80,7 +169,8 @@ function home() {
     notes.append(el("li", "", t));
   const ex = el("p", "gh-example");
   ex.append("Try it: ", link("/gh/bintangyoga/figdiff-demo", "bintangyoga/figdiff-demo"), ".");
-  out.replaceChildren(form, err, ex, notes);
+  out.replaceChildren(form, ex, notes);
+  $("#gh-input").focus();
 }
 
 // ---------- a repository ----------
@@ -157,7 +247,7 @@ async function blobView(r) {
   setTitle(r.path.split("/").pop(), `${r.owner}/${r.repo} at ${r.ref}`);
   out.replaceChildren(message("Reading the file…"));
   const bytes = await gh.file(r.owner, r.repo, r.path, r.ref);
-  const { tree } = parseFigcraftBytes(bytes, r.path);
+  const { tree } = readDesign(bytes, r.path, r.ref);
   const box = el("div");
   box.append(repoLinks(r, "blob"));
   const frames = tree.children.flatMap((page) => page.children.map((frame) => ({ page, frame })));
@@ -226,11 +316,21 @@ function wireframes(frames, highlight) {
 // ---------- two versions ----------
 async function compareView(r, baseRef, headRef, heading, pics = null) {
   out.replaceChildren(message("Looking for changed designs…"));
-  const { files } = await gh.changedFiles(r.owner, r.repo, baseRef, headRef);
+  const { files, totalFiles } = await gh.changedFiles(r.owner, r.repo, baseRef, headRef);
   setTitle(heading, `${r.owner}/${r.repo}: ${files.length} changed .figcraft file${files.length === 1 ? "" : "s"}`);
   const box = el("div");
   box.append(repoLinks(r, "compare"));
-  if (files.length === 0) box.append(message("No .figcraft file differs between these two versions."));
+  const what = r.view === "pull" ? "This pull request" : "This comparison";
+  if (files.length === 0 && totalFiles === 0) box.append(message("No file differs between these two versions."));
+  else if (files.length === 0)
+    box.append(
+      message(
+        `${what} changes ${totalFiles} file${totalFiles === 1 ? "" : "s"}, but no .figcraft design, so there is no design diff to show.`,
+      ),
+    );
+  // GitHub lists at most 300 changed files.
+  if (totalFiles >= 300)
+    box.append(message("GitHub lists only the first 300 changed files, so a design further down may be missing here.", "warn"));
   files.forEach((f, i) => box.append(fileCard(r, f, baseRef, headRef, i < AUTO_OPEN, pics)));
   if (files.length > 0)
     box.append(
@@ -260,7 +360,15 @@ function fileCard(r, f, baseRef, headRef, open, pics) {
       try {
         body.replaceChildren(await diffBody(r, f, baseRef, headRef, pics));
       } catch (err) {
-        body.replaceChildren(message(describe(err), "error"));
+        const next = el("p", "gh-links");
+        if (retryable(err)) {
+          const again = el("button", "btn btn-ghost btn-sm", "Try again");
+          again.type = "button";
+          again.addEventListener("click", run);
+          next.append(again, " ");
+        }
+        next.append(link(githubUrl({ view: "blob", owner: r.owner, repo: r.repo, ref: headRef, path: f.path }), "Open on GitHub"));
+        body.replaceChildren(message(describe(err), "error"), next);
       }
     };
     if (open) run();
@@ -279,6 +387,8 @@ async function diffBody(r, f, baseRef, headRef, pics) {
     gh.file(r.owner, r.repo, f.previousPath ?? f.path, baseRef),
     gh.file(r.owner, r.repo, f.path, headRef),
   ]);
+  readDesign(before, f.previousPath ?? f.path, baseRef);
+  const { tree: afterTree } = readDesign(after, f.path, headRef);
   const result = compareFigcraft(before, after, {
     beforeName: `${f.previousPath ?? f.path} (${baseRef})`,
     afterName: `${f.path} (${headRef})`,
@@ -292,7 +402,7 @@ async function diffBody(r, f, baseRef, headRef, pics) {
 
   const ids = new Set(result.changes.map((c) => c.id));
   const saved = pics?.map.get(f.path);
-  const frames = saved ? [] : framesWithIds(parseFigcraftBytes(after, f.path).tree, ids);
+  const frames = saved ? [] : framesWithIds(afterTree, ids);
   if (saved) {
     wrap.append(el("h3", "gh-h", "Before, after and what differs"));
     wrap.append(pictures(r, pics.branch, saved));
@@ -314,7 +424,9 @@ async function main() {
     if (r.view === "home") return home();
     if (r.view === "invalid") {
       setTitle("This address does not work");
-      out.replaceChildren(message(r.message, "error"), link("/gh/", "Start again"));
+      const box = el("div", "gh-fail");
+      box.append(message(r.message, "error"), el("h2", "gh-h", "Open another link"), linkForm());
+      out.replaceChildren(box);
       return;
     }
     if (r.view === "repo") return await repoView(r);
@@ -327,11 +439,21 @@ async function main() {
       const asked = new URLSearchParams(location.search).get("assets");
       const branch = asked && isRef(asked) ? asked : "figdiff-assets";
       const map = await gh.pullImages(r.owner, r.repo, branch, r.number, p.headSha);
-      return await compareView(r, p.baseSha, p.headSha, `#${r.number} ${p.title}`.slice(0, 120), map ? { map, branch } : null);
+      try {
+        return await compareView(r, p.baseSha, p.headSha, `#${r.number} ${p.title}`.slice(0, 120), map ? { map, branch } : null);
+      } catch (err) {
+        if (err instanceof GitHubError && err.kind === "not-found")
+          throw new GitHubError(
+            `GitHub could not compare the commits of pull request #${r.number}. Its branch may have been deleted or force-pushed.`,
+            "gone",
+            404,
+          );
+        throw err;
+      }
     }
   } catch (err) {
-    setTitle(`${location.pathname.replace(/^\/gh\//, "")}`.slice(0, 80) || "Error");
-    out.replaceChildren(message(describe(err), "error"), link("/gh/", "Start again"));
+    setTitle("Could not show this", `${location.pathname.replace(/^\/gh\//, "")}`.slice(0, 120));
+    out.replaceChildren(failure(err, r));
   }
 }
 

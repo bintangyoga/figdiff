@@ -154,6 +154,48 @@ try {
           }),
         );
       }
+      // Pull requests whose designs cannot be shown: no design changed (8), a broken file and a Git LFS file (9).
+      if (p === "/repos/acme/app/pulls/8" || p === "/repos/acme/app/pulls/9") {
+        const n = p.endsWith("8") ? "8" : "9";
+        return route.fulfill(
+          json({
+            title: `Edge ${n}`,
+            state: "open",
+            user: { login: "bo" },
+            base: { sha: "aaa11100", ref: "main" },
+            head: { sha: `fff${n}`, ref: "edge" },
+          }),
+        );
+      }
+      if (p === "/repos/acme/app/compare/aaa11100...fff8")
+        return route.fulfill(
+          json({
+            ahead_by: 1,
+            files: [
+              { filename: "notes.txt", status: "modified" },
+              { filename: "src/a.js", status: "added" },
+            ],
+          }),
+        );
+      if (p === "/repos/acme/app/compare/aaa11100...fff9")
+        return route.fulfill(
+          json({
+            ahead_by: 1,
+            files: [
+              { filename: "design/broken.figcraft", status: "modified" },
+              { filename: "design/lfs.figcraft", status: "modified" },
+            ],
+          }),
+        );
+      if (p === "/repos/acme/app/contents/design/broken.figcraft")
+        return route.fulfill({ status: 200, headers: { ...cors, "content-type": "application/octet-stream" }, body: "not a zip" });
+      if (p === "/repos/acme/app/contents/design/lfs.figcraft")
+        return route.fulfill({
+          status: 200,
+          headers: { ...cors, "content-type": "application/octet-stream" },
+          body: "version https://git-lfs.github.com/spec/v1\noid sha256:abc\nsize 12345\n",
+        });
+      if (p === "/repos/acme/flaky") return route.abort("internetdisconnected");
       if (p === "/repos/acme/app/contents/design/home.figcraft") {
         const ref = url.searchParams.get("ref");
         const body = ref === "aaa11100" || ref === "main" ? before : after;
@@ -197,7 +239,10 @@ try {
     const gp = await ghContext.newPage();
     const ghErrors = [];
     gp.on("pageerror", (e) => ghErrors.push(String(e)));
-    gp.on("console", (m) => m.type() === "error" && !/status of (403|404)/.test(m.text()) && ghErrors.push(m.text()));
+    gp.on(
+      "console",
+      (m) => m.type() === "error" && !/status of (403|404)|ERR_INTERNET_DISCONNECTED/.test(m.text()) && ghErrors.push(m.text()),
+    );
 
     await gp.goto(`${base}/gh/`, { waitUntil: "networkidle" });
     await gp.fill("#gh-input", "https://github.com/acme/app/pull/7/files");
@@ -252,8 +297,62 @@ try {
     await gp.waitForSelector(".gh-frame svg.wf");
     check((await gp.$$(".gh-frame")).length >= 2, "a single design shows its frames");
 
+    // When the diff cannot be shown, the page says why and offers a way on.
+    await gp.goto(`${base}/gh/acme/app/pull/8`, { waitUntil: "networkidle" });
+    await gp.waitForSelector("#gh-out .gh-msg");
+    check(
+      ((await gp.textContent("#gh-out")) ?? "").includes("changes 2 files, but no .figcraft design"),
+      "a pull request without design changes says so",
+    );
+    await gp.goto(`${base}/gh/acme/app/pull/9`, { waitUntil: "networkidle" });
+    await gp.waitForSelector(".gh-card .gh-msg.error");
+    const cardText = (await gp.$$eval(".gh-card", (c) => c.map((x) => x.textContent ?? ""))).join(" | ");
+    check(cardText.includes("could not read design/broken.figcraft"), "a file that is not a FigCraft file gets a plain message");
+    check(cardText.includes("Git LFS"), "a Git LFS file is recognised");
+    check(
+      (await gp.$$eval(".gh-card a", (a) => a.map((x) => x.href))).some((h) => h.startsWith("https://github.com/acme/app/blob/fff9/")),
+      "a file that cannot be shown links to it on GitHub",
+    );
+    await gp.goto(`${base}/gh/acme/app/pull/404`, { waitUntil: "networkidle" });
+    check(
+      ((await gp.textContent(".gh-msg.error")) ?? "").includes("Pull request #404 was not found in acme/app"),
+      "a missing pull request is named",
+    );
+    check((await gp.$$("#gh-out #gh-input")).length === 1, "a failed page offers a box for another link");
+    await gp.goto(`${base}/gh/acme/flaky`, { waitUntil: "networkidle" });
+    check(((await gp.textContent(".gh-msg.error")) ?? "").includes("Could not reach GitHub"), "a network failure is explained");
+    check((await gp.$$('#gh-out button:has-text("Try again")')).length === 1, "a network failure offers Try again");
+    await gp.fill("#gh-input", "https://gitlab.com/acme/app/-/merge_requests/1");
+    await gp.press("#gh-input", "Enter");
+    check(((await gp.textContent("#gh-out")) ?? "").includes("This is a GitLab link"), "a GitLab link gets its own message");
+
+    // The home page's entry point: a pasted or dropped GitHub link opens the /gh/ page.
+    await gp.goto(`${base}/`, { waitUntil: "networkidle" });
+    await gp.fill("#gh-link-input", "https://github.com/acme/app/pull/7/files");
+    await Promise.all([gp.waitForURL("**/gh/acme/app/pull/7"), gp.press("#gh-link-input", "Enter")]);
+    check(true, "a GitHub link pasted on the home page opens its /gh/ page");
+    await gp.goto(`${base}/`, { waitUntil: "networkidle" });
+    await gp.fill("#gh-link-input", "https://github.com/acme/app/issues/3");
+    await gp.click("#gh-link button");
+    check(
+      (await gp.isVisible("#gh-link-error")) && ((await gp.textContent("#gh-link-error")) ?? "").includes("not this kind of GitHub page"),
+      "the home page explains a link it cannot open",
+    );
+    await Promise.all([
+      gp.waitForURL("**/gh/acme/app/compare/main...edit"),
+      gp.evaluate(() => {
+        const dt = new DataTransfer();
+        dt.setData("text/uri-list", "https://github.com/acme/app/compare/main...edit");
+        document.querySelector("#dropzone").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+      }),
+    ]);
+    check(true, "a GitHub link dropped on the home page opens its /gh/ page");
+
     await gp.goto(`${base}/gh/acme/missing`, { waitUntil: "networkidle" });
-    check(((await gp.textContent(".gh-msg.error")) ?? "").includes("does not exist"), "a missing repository gets a plain message");
+    check(
+      ((await gp.textContent(".gh-msg.error")) ?? "").includes("acme/missing was not found"),
+      "a missing repository gets a plain message",
+    );
     await gp.goto(`${base}/gh/acme/app/pull/zero`, { waitUntil: "networkidle" });
     check(((await gp.textContent("#gh-out")) ?? "").includes("Use /pull/<number>"), "a bad address is explained");
     limited = true;

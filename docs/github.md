@@ -4,7 +4,9 @@ Open a design, or the changes in a pull request, from any public GitHub reposito
 
 ## Addresses
 
-Put `figdiff.bintangyoga.dev/gh/` in front of the path of a GitHub address, or paste the GitHub address on the [start page](https://figdiff.bintangyoga.dev/gh/).
+Put `figdiff.bintangyoga.dev/gh/` in front of the path of a GitHub address, or paste or drop the GitHub address in the box on the [home page](https://figdiff.bintangyoga.dev/) or the [start page](https://figdiff.bintangyoga.dev/gh/).
+
+When a design diff cannot be shown, the page says why: the pull request, branch or file was not found (or the repository is private), nothing in it is a `.figcraft` file, the file is stored with Git LFS or is not a FigCraft file, or GitHub could not be reached. It then offers Try again, a link to the same place on GitHub and a box for another link.
 
 | Address | What you see |
 | --- | --- |

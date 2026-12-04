@@ -95,29 +95,60 @@ export function routeUrl(r) {
   }
 }
 
+const KINDS = new Set(["tree", "blob", "compare", "pull", "pulls"]);
+const NOT_A_LINK = "That does not look like a GitHub link. Paste a repository, pull request, compare or file address.";
+
 /**
- * Turns what a person pastes into a route: `owner/repo`, a github.com address (repository, tree, blob,
- * compare or pull request), or an address on this site. Returns null when it is not recognised.
+ * Reads what a person pastes or drops: `owner/repo`, a github.com address (repository, tree, blob, compare or
+ * pull request), a clone address, or an address on this site. Returns `{ route }`, or `{ error }` with a
+ * sentence saying what is wrong and what would work.
  */
-export function routeFromInput(text) {
-  const t = text.trim();
-  if (!t) return null;
-  let path = t;
-  let search = "";
+export function readInput(text) {
+  let t = String(text ?? "").trim();
+  if (!t) return fail("Paste a GitHub link first.");
+  // A clone address: git@github.com:owner/repo.git
+  const ssh = /^git@github\.com:(.+)$/i.exec(t);
+  if (ssh) t = `github.com/${ssh[1]}`;
+  if (/\s/.test(t)) return fail(NOT_A_LINK);
+  let u;
   try {
-    const u = new URL(
-      /^[a-z]+:\/\//i.test(t) ? t : `https://${t.startsWith("github.com") || t.startsWith("www.github.com") ? t : `github.com/${t}`}`,
-    );
-    if (u.hostname !== "github.com" && u.hostname !== "www.github.com" && u.pathname.startsWith("/gh/")) {
-      const r = parseRoute(u.pathname, u.search);
-      return r.view === "invalid" ? null : r;
-    }
-    if (u.hostname !== "github.com" && u.hostname !== "www.github.com") return null;
-    path = u.pathname;
-    search = u.search;
+    u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(t) ? t : `https://${/^(www\.)?github\.com(\/|$)/i.test(t) ? t : `github.com/${t}`}`);
   } catch {
-    return null;
+    return fail(NOT_A_LINK);
   }
-  const r = parseRoute(`/gh${path.replace(/\/+$/, "")}`, search);
-  return r.view === "invalid" || r.view === "home" ? null : r;
+  if (u.protocol !== "https:" && u.protocol !== "http:") return fail(NOT_A_LINK);
+  const host = u.hostname.toLowerCase();
+  if (host !== "github.com" && host !== "www.github.com") {
+    if (u.pathname.startsWith("/gh/")) {
+      const r = parseRoute(u.pathname, u.search);
+      if (r.view === "home") return fail("Paste a GitHub link first.");
+      return r.view === "invalid" ? fail(r.message) : { route: r };
+    }
+    if (host === "gist.github.com") return fail("Gists are not supported. Paste a repository, pull request or compare link.");
+    if (/(^|\.)gitlab\./.test(host))
+      return fail("This is a GitLab link. This page reads GitHub only; on GitLab, use the figdiff GitLab CI template.");
+    return fail("Only github.com links work here.");
+  }
+  const parts = u.pathname.split("/").filter(Boolean);
+  if (parts.length === 0) return fail("Add the owner and repository, like github.com/owner/repo.");
+  if (parts.length === 1) return fail("Add the repository name, like owner/repo.");
+  // A clone address ends in .git
+  if (parts.length === 2 && /\.git$/i.test(parts[1])) parts[1] = parts[1].slice(0, -4);
+  const kind = parts[2];
+  if (kind !== undefined && !KINDS.has(kind)) {
+    if (kind === "commit" || kind === "commits")
+      return fail("Commit links are not supported yet. Paste the pull request, or a compare link between two branches.");
+    return fail("This page opens a repository, a pull request, a compare link or a .figcraft file, not this kind of GitHub page.");
+  }
+  const r = parseRoute(`/gh/${parts.join("/")}`, u.search);
+  return r.view === "invalid" ? fail(r.message) : { route: r };
+}
+
+function fail(error) {
+  return { error };
+}
+
+/** Like readInput, but returns the route or null. */
+export function routeFromInput(text) {
+  return readInput(text).route ?? null;
 }

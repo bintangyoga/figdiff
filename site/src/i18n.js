@@ -207,6 +207,33 @@ const ID = {
   "Is figdiff stable?": "Apakah figdiff sudah stabil?",
   "0.1.0 is the first stable release. It works and is tested in CI, but option names and the JSON format may still change before 1.0. Pin a version in CI.":
     "0.1.0 adalah rilis stabil pertama. Sudah berfungsi dan diuji di CI, tetapi nama opsi dan format JSON masih bisa berubah sebelum 1.0. Kunci versinya di CI.",
+  // open a design on GitHub
+  "Or open a design on GitHub": "Atau buka desain di GitHub",
+  Open: "Buka",
+  "Paste or drop a link to a public repository, pull request, compare or .figcraft file.":
+    "Tempel atau letakkan link ke repository publik, pull request, compare, atau file .figcraft.",
+  "Paste a GitHub link first.": "Tempel link GitHub dulu.",
+  "That does not look like a GitHub link. Paste a repository, pull request, compare or file address.":
+    "Ini sepertinya bukan link GitHub. Tempel alamat repository, pull request, compare, atau file.",
+  "Gists are not supported. Paste a repository, pull request or compare link.":
+    "Gist belum didukung. Tempel link repository, pull request, atau compare.",
+  "This is a GitLab link. This page reads GitHub only; on GitLab, use the figdiff GitLab CI template.":
+    "Ini link GitLab. Halaman ini hanya membaca GitHub; di GitLab, pakai template GitLab CI dari figdiff.",
+  "Only github.com links work here.": "Di sini hanya link github.com yang bisa dibuka.",
+  "Add the owner and repository, like github.com/owner/repo.": "Tambahkan pemilik dan nama repository, misalnya github.com/owner/repo.",
+  "Add the repository name, like owner/repo.": "Tambahkan nama repository, misalnya owner/repo.",
+  "Commit links are not supported yet. Paste the pull request, or a compare link between two branches.":
+    "Link commit belum didukung. Tempel pull request-nya, atau link compare antara dua branch.",
+  "This page opens a repository, a pull request, a compare link or a .figcraft file, not this kind of GitHub page.":
+    "Halaman ini membuka repository, pull request, link compare, atau file .figcraft, bukan jenis halaman GitHub ini.",
+  "The ref in the address is not valid.": "Ref di alamat ini tidak valid.",
+  "The branch, tag or commit in the address is not valid.": "Branch, tag, atau commit di alamat ini tidak valid.",
+  "Use /blob/<ref>/<path> (or ?ref= when the branch name contains a slash).":
+    "Gunakan /blob/<ref>/<path> (atau ?ref= kalau nama branch mengandung garis miring).",
+  "The file path in the address is not valid.": "Path file di alamat ini tidak valid.",
+  "Use /compare/<base>...<head> with two branches, tags or commits.":
+    "Gunakan /compare/<base>...<head> dengan dua branch, tag, atau commit.",
+  "Use /pull/<number>.": "Gunakan /pull/<nomor>.",
   // cta
   "Review design changes": "Tinjau perubahan desain",
   "like code.": "seperti kode.",
@@ -228,6 +255,8 @@ const RULES = [
   [/^You found (\d) of 3$/, "Kamu menemukan $1 dari 3"],
   [/^Could not read (.+)\.$/, "Tidak bisa membaca $1."],
   [/^Could not load the sample\. Check your connection and try again\.$/, "Tidak bisa memuat contoh. Periksa koneksimu lalu coba lagi."],
+  [/^“(.+)” is not a GitHub user or organization name\.$/, "“$1” bukan nama pengguna atau organisasi GitHub."],
+  [/^“(.+)” is not a valid repository name\.$/, "“$1” bukan nama repository yang valid."],
 ];
 
 const SKIP = "code, pre, script, style, .mq, .path, .prop, .from, .to, .report-title, .report-sub";
