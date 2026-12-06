@@ -22,6 +22,7 @@ Requires Node.js 20 or later. Run `figdiff --help` for the same summary.
 | `--markdown` | Print the changes as Markdown, ready for a pull request or a CI summary. Layer names are put in code spans. Cannot be combined with `--json`. |
 | `--strict-ids` | Match nodes by id only. By default, nodes that have no id match on either side are paired by type and path of names, so a file whose ids changed on save still gives a readable diff. |
 | `--exit-code` | Exit with 1 when the files differ. |
+| `--figcraft-version` | Print the FigCraft release this figdiff version is tested with, for example `0.19.0`. The GitHub Action, the Claude Code session hook and the GitLab template install that release. |
 | `--help` | Show help. |
 
 Exit codes: `0` success, `1` differences found (only with `--exit-code`), `2` error.

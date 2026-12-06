@@ -1,6 +1,8 @@
 name: Compatibility
 
-# Checks figdiff against files saved by the latest FigCraft release (node ids stable? re-save noise?).
+# Checks figdiff against files saved by FigCraft (node ids stable? re-save noise?), with two releases:
+# the one this figdiff is tested with (src/figcraft-version.ts) and the newest. When the newest is
+# newer and passes, opens an issue saying the tested version can move up.
 # Runs weekly, on demand, and when this check changes.
 on:
   workflow_dispatch:
@@ -9,11 +11,14 @@ on:
   push:
     paths:
       - scripts/compat-check.mjs
+      - scripts/compat-figcraft.sh
       - src/parser/**
+      - src/figcraft-version.ts
       - .github/workflows/compat.yml
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   compat:
@@ -25,17 +30,45 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run build
-      - name: Get figcraft-cli and the example files
+      - name: Which FigCraft releases
+        id: versions
+        run: |
+          tested="$(node dist/cli.js --figcraft-version)"
+          newest="$(git ls-remote --tags --refs https://github.com/storytold/figcraft \
+            | sed -n 's#.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p' | sort -V | tail -n 1)"
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          echo "Tested FigCraft: $tested. Newest FigCraft: $newest."
+      - name: Check the tested FigCraft
+        env:
+          VERSION: ${{ steps.versions.outputs.tested }}
+        run: |
+          scripts/compat-figcraft.sh "$VERSION" "$RUNNER_TEMP/tested.md"
+          { echo "# Tested FigCraft $VERSION"; cat "$RUNNER_TEMP/tested.md"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the newest FigCraft
+        id: newest
+        if: ${{ !cancelled() && steps.versions.outputs.newest != steps.versions.outputs.tested }}
+        env:
+          VERSION: ${{ steps.versions.outputs.newest }}
+        run: |
+          scripts/compat-figcraft.sh "$VERSION" "$RUNNER_TEMP/newest.md"
+          { echo "# Newest FigCraft $VERSION"; cat "$RUNNER_TEMP/newest.md"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Say the tested FigCraft can move up
+        if: ${{ steps.newest.outcome == 'success' && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          TESTED: ${{ steps.versions.outputs.tested }}
+          NEWEST: ${{ steps.versions.outputs.newest }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          mkdir -p "$RUNNER_TEMP/figcraft"
-          gh release download --repo storytold/figcraft --pattern 'figcraft-[0-9]*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP/figcraft"
-          for f in "$RUNNER_TEMP"/figcraft/*.tar.gz; do tar -xzf "$f" -C "$RUNNER_TEMP/figcraft"; done
-          CLI=$(find "$RUNNER_TEMP/figcraft" -type f -path '*/bin/figcraft-cli' | head -n 1)
-          chmod +x "$CLI"
-          echo "FIGCRAFT_CLI=$CLI" >> "$GITHUB_ENV"
-          git clone --depth 1 https://github.com/storytold/figcraft "$RUNNER_TEMP/figcraft-src"
-          echo "EXAMPLES=$RUNNER_TEMP/figcraft-src/examples" >> "$GITHUB_ENV"
-      - name: Check
-        run: node scripts/compat-check.mjs "$FIGCRAFT_CLI" "$EXAMPLES" "$GITHUB_STEP_SUMMARY"
+          title="FigCraft $NEWEST passes the compatibility check"
+          if gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '.[].title' | grep -Fxq "$title"; then
+            echo "An open issue already says so."
+            exit 0
+          fi
+          body="The weekly compatibility check passed with FigCraft $NEWEST. figdiff is tested with $TESTED.
+
+          To move up: set \`TESTED_FIGCRAFT_VERSION\` in \`src/figcraft-version.ts\` to \`$NEWEST\`, update docs/compatibility.md, and release figdiff. The Action, the Claude Code session hook and the GitLab template then install $NEWEST.
+
+          Check: $RUN_URL"
+          gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="$body"

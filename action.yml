@@ -22,8 +22,11 @@ inputs:
     description: Upload the HTML reports as a workflow artifact named figdiff-reports.
     default: "true"
   images:
-    description: "Render before/after images into the HTML reports. Experimental: downloads figcraft-cli from the latest FigCraft release."
+    description: "Render before/after images into the HTML reports. Experimental: downloads figcraft-cli from the FigCraft release that this figdiff version is tested with."
     default: "false"
+  figcraft-version:
+    description: "With images: the FigCraft release to use, for example 0.18.1. Empty means the version this figdiff version is tested with (figdiff --figcraft-version)."
+    default: ""
   scale:
     description: Render scale for the images, from 0.25 to 4.
     default: "1"
@@ -59,10 +62,22 @@ runs:
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        FIGCRAFT_VERSION: ${{ inputs.figcraft-version }}
       run: |
+        version="$FIGCRAFT_VERSION"
+        if [ -z "$version" ]; then
+          # figdiff 0.2.0 and older have no --figcraft-version; they fall back to the newest release.
+          version="$("$RUNNER_TEMP/figdiff/node_modules/.bin/figdiff" --figcraft-version 2>/dev/null || true)"
+        fi
         mkdir -p "$RUNNER_TEMP/figcraft"
-        gh release download --repo storytold/figcraft --pattern 'figcraft-[0-9]*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP/figcraft" \
-          || echo "::warning::Could not download FigCraft; the reports will have no images."
+        if [ -n "$version" ]; then
+          echo "Using FigCraft $version"
+          gh release download "v$version" --repo storytold/figcraft --pattern "figcraft-$version-linux-x86_64.tar.gz" --dir "$RUNNER_TEMP/figcraft" \
+            || echo "::warning::Could not download FigCraft $version; the reports will have no images."
+        else
+          gh release download --repo storytold/figcraft --pattern 'figcraft-[0-9]*-linux-x86_64.tar.gz' --dir "$RUNNER_TEMP/figcraft" \
+            || echo "::warning::Could not download FigCraft; the reports will have no images."
+        fi
         for f in "$RUNNER_TEMP"/figcraft/*.tar.gz; do [ -f "$f" ] && tar -xzf "$f" -C "$RUNNER_TEMP/figcraft"; done
         CLI=$(find "$RUNNER_TEMP/figcraft" -type f -path '*/bin/figcraft-cli' | head -n 1)
         if [ -n "$CLI" ]; then chmod +x "$CLI"; echo "FIGCRAFT_CLI=$CLI" >> "$GITHUB_ENV"; else echo "::warning::figcraft-cli was not found in the FigCraft release."; fi

@@ -27,7 +27,7 @@ Set these as `variables:` on the job (or as CI/CD variables).
 | `FIGDIFF_REPORT_DIR` | `figdiff-reports` | Where the HTML reports are written. The template keeps this folder as the job artifact. |
 | `FIGDIFF_IMAGES` | `false` | Experimental. Render before/after images and show them in the note (see below). |
 | `FIGDIFF_SCALE` | `1` | Render scale for the images, 0.25 to 4. |
-| `FIGCRAFT_VERSION` | empty | With images: the FigCraft release to render with, for example `0.18.1`. Empty means the newest. |
+| `FIGCRAFT_VERSION` | empty | With images: the FigCraft release to render with, for example `0.18.1`. Empty means the release this figdiff version is tested with (`figdiff --figcraft-version`). |
 | `FIGDIFF_GITLAB_TOKEN` | none | The token that writes the note (see Setup). |
 
 On self-managed GitLab nothing changes: the job uses `CI_API_V4_URL`, which points at your instance.
