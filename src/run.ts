@@ -14,6 +14,7 @@ import { renderChangedFrames } from "./render/frames.js";
 import { extractFromGit } from "./git.js";
 import type { GitCopy } from "./git.js";
 import { init } from "./init.js";
+import { TESTED_FIGCRAFT_VERSION } from "./figcraft-version.js";
 
 export const USAGE = `figdiff: review FigCraft design changes like code
 
@@ -37,6 +38,7 @@ Options:
   --strict-ids           Match nodes by id only (by default, nodes whose id changed are paired by name and path)
   --tolerance <number>   Ignore width, height and position changes up to this size, for example 0.5 (default 0)
   --exit-code            Exit with 1 when the files differ (0 when identical)
+  --figcraft-version     Print the FigCraft version this figdiff release is tested with
   --help                 Show this help
 
 Exit codes: 0 ok, 1 differences found (only with --exit-code), 2 error.
@@ -75,7 +77,7 @@ const defaultDeps: RunDeps = {
   fromGit: (ref, file) => extractFromGit(ref, file),
 };
 
-const BOOLEAN_FLAGS = new Set(["--json", "--markdown", "--strict-ids", "--exit-code", "--images", "--help"]);
+const BOOLEAN_FLAGS = new Set(["--json", "--markdown", "--strict-ids", "--exit-code", "--images", "--help", "--figcraft-version"]);
 const VALUE_FLAGS = new Set(["--html", "--figcraft-cli", "--against", "--scale", "--tolerance"]);
 const MISSING_VALUE: Record<string, string> = {
   "--html": "--html needs a file path",
@@ -115,6 +117,7 @@ export function run(argv: string[], overrides: Partial<RunDeps> = {}): RunResult
   }
 
   if (flags.has("--help")) return { code: 0, stdout: USAGE, stderr: "", writes: [] };
+  if (flags.has("--figcraft-version")) return { code: 0, stdout: `${TESTED_FIGCRAFT_VERSION}\n`, stderr: "", writes: [] };
   const against = values.get("--against");
   if (against !== undefined) {
     if (files.length !== 1) return fail("expected one file with --against");

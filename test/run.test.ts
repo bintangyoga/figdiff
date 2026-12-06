@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { strToU8, zipSync } from "fflate";
 import { beforeAll, describe, expect, it } from "vitest";
 import { run } from "../src/run.js";
+import { TESTED_FIGCRAFT_VERSION } from "../src/figcraft-version.js";
 import type { RunDeps } from "../src/run.js";
 import { RendererUnavailableError } from "../src/render/figcraft-cli.js";
 import { encodePng } from "../src/render/png.js";
@@ -239,5 +240,10 @@ describe("run", () => {
     expect(run([a]).code).toBe(2);
     expect(run([a, b, "--nope"]).stderr).toContain("unknown option");
     expect(run(["--help"])).toMatchObject({ code: 0 });
+  });
+
+  it("prints the tested FigCraft version", () => {
+    expect(run(["--figcraft-version"])).toMatchObject({ code: 0, stdout: `${TESTED_FIGCRAFT_VERSION}\n`, stderr: "" });
+    expect(TESTED_FIGCRAFT_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
   });
 });

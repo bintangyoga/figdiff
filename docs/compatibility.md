@@ -2,8 +2,12 @@
 
 figdiff reads FigCraft's `.figcraft` format, which is still evolving. This table records what has actually been tested. Please report anything else that works or breaks.
 
+Each figdiff release is tested with one FigCraft release, and installs that one wherever it installs `figcraft-cli` (the Action, the Claude Code session hook, the GitLab template). `figdiff --figcraft-version` prints it. You can choose another with the Action's `figcraft-version` input or the `FIGCRAFT_VERSION` variable. The weekly check tests the tested release and the newest one, and opens an issue when a newer FigCraft passes. Why: [ADR 0001](../docs/adr/0001-tested-figcraft-version.md).
+
 | FigCraft | Document `version` | Parsing and diff | Image rendering (`figcraft-cli`) | Notes |
 | --- | --- | --- | --- | --- |
+| 0.19.0 | 1 | Passes the compatibility check on all 5 FigCraft examples (ids stable, no noise on re-save) | Not checked by eye | **Tested version** from the next figdiff release. Its download also holds a shell completion file named `figcraft-cli`; figdiff takes `bin/figcraft-cli` |
+| 0.18.1 | 1 | Passes the compatibility check on all 5 FigCraft examples | Used by Claude Code cloud sessions since Nov 2026 | |
 | 0.17.0 | 1 | Passes the weekly [compatibility check](../.github/workflows/compat.yml) on all 5 FigCraft examples (ids stable, no noise on re-save) | Tested in CI on the Ridgeline onboarding example | Images checked by eye on one file |
 | older / newer | | Not tested | Not tested | |
 

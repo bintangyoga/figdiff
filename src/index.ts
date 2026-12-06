@@ -5,6 +5,7 @@ export { diffTokens } from "./diff/tokens.js";
 export { formatText, formatSummary, formatValue, describeToken } from "./report.js";
 export { formatMarkdown } from "./markdown.js";
 export { run } from "./run.js";
+export { TESTED_FIGCRAFT_VERSION } from "./figcraft-version.js";
 export type { Change, DesignNode, PropChange, Summary, Token, TokenChange } from "./diff/types.js";
 export { formatHtml, frameKey, escapeHtml } from "./html.js";
 export type { FrameImages, HtmlOptions } from "./html.js";

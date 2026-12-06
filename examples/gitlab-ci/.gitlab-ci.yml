@@ -21,7 +21,7 @@ figdiff:
     FIGDIFF_HOME: /tmp/figdiff
     FIGDIFF_FILES: "**/*.figcraft" # glob patterns, separated by commas
     FIGDIFF_IMAGES: "false" # "true" renders before/after images (experimental, see the guide)
-    FIGCRAFT_VERSION: "" # with images: FigCraft release to use, for example 0.18.1; empty means the newest
+    FIGCRAFT_VERSION: "" # with images: FigCraft release to use, for example 0.18.1; empty means the one figdiff is tested with
   script:
     - npm install --prefix "$FIGDIFF_HOME" --no-audit --no-fund --silent "figdiff@$FIGDIFF_VERSION"
     - |
@@ -29,6 +29,10 @@ figdiff:
         # figcraft-cli only from the official FigCraft release, checked against its sha256sums.txt.
         repo="https://github.com/storytold/figcraft"
         version="$FIGCRAFT_VERSION"
+        if [ -z "$version" ]; then
+          # The FigCraft release this figdiff is tested with (figdiff 0.2.0 and older: the newest release).
+          version="$("$FIGDIFF_HOME/node_modules/.bin/figdiff" --figcraft-version 2>/dev/null || true)"
+        fi
         if [ -z "$version" ]; then
           version="$(git ls-remote --tags --refs "$repo" | sed -n 's#.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p' | sort -V | tail -n 1 || true)"
         fi

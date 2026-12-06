@@ -34,7 +34,8 @@ jobs:
 | `max-files` | `20` | Compare at most this many files per pull request. |
 | `upload-reports` | `true` | Upload the HTML reports as the artifact `figdiff-reports`. |
 | `report-dir` | `figdiff-reports` | Where the reports are written in the workspace. |
-| `images` | `false` | Experimental. Download `figcraft-cli` from the latest FigCraft release and add before/after images to the HTML reports. |
+| `images` | `false` | Experimental. Download `figcraft-cli` from the FigCraft release that this figdiff version is tested with and add before/after images to the HTML reports. |
+| `figcraft-version` | empty | With `images`: the FigCraft release to use, for example `0.18.1`. Empty means the tested one (`figdiff --figcraft-version`; figdiff 0.2.0 and older take the newest). |
 | `tolerance` | empty | Ignore width, height and position changes up to this size, for example `0.5`. Empty means exact. |
 | `scale` | `1` | Render scale for the images, 0.25 to 4. |
 | `host-images` | `false` | With `images`: show the images in the comment, by saving them on a branch. Needs `contents: write`. |

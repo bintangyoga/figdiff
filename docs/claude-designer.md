@@ -42,7 +42,7 @@ Then commit the files and push them to your default branch. Sessions started aft
 
 The same files are in [`examples/claude-designer`](../examples/claude-designer) if you would rather copy them by hand.
 
-The hook installs the newest FigCraft release by default, the same one the Action renders with. To pin a version, set `FIGCRAFT_VERSION` (for example `0.18.1`) in the cloud environment's variables.
+The hook installs the FigCraft release that figdiff is tested with (`figdiff --figcraft-version`), the same one the Action renders with, so it moves up when figdiff does. To use another release, set `FIGCRAFT_VERSION` (for example `0.18.1`) in the cloud environment's variables.
 
 ## What the agent follows
 
