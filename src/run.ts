@@ -21,6 +21,7 @@ Usage:
   figdiff <before.figcraft> <after.figcraft> [options]
   figdiff <file.figcraft> --against <git-revision> [options]
   figdiff init [directory] [--force]   Set up a repository for design changes from Claude
+                                       and other coding agents
                                        (figdiff init --help for details)
 
 Options:
