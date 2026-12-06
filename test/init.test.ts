@@ -25,7 +25,7 @@ const written = (r: RunResult) => Object.fromEntries(r.writes.map((w) => [w.path
 const template = (name: string) => readFileSync(join(TEMPLATE_DIR, name), "utf8");
 
 describe("figdiff init", () => {
-  it("writes all four files into an empty repository", () => {
+  it("writes all the files into an empty repository", () => {
     const r = init([ROOT], deps({}));
     expect(r.code).toBe(0);
     expect(r.stderr).toBe("");
@@ -34,16 +34,19 @@ describe("figdiff init", () => {
       ".claude/hooks/session-start.sh",
       ".claude/settings.json",
       ".github/workflows/figdiff.yml",
+      "AGENTS.md",
       "CLAUDE.md",
     ]);
     expect(w[".claude/settings.json"]?.content).toBe(template(".claude/settings.json"));
     expect(w[".claude/hooks/session-start.sh"]?.content).toBe(template(".claude/hooks/session-start.sh"));
     expect(w[".claude/hooks/session-start.sh"]?.mode).toBe(0o755);
     expect(w[".github/workflows/figdiff.yml"]?.content).toContain("version: 9.9.9");
-    const md = w["CLAUDE.md"]?.content ?? "";
-    expect(md.startsWith(CLAUDE_MD_START)).toBe(true);
-    expect(md).toContain("# Design repository: instructions for Claude");
-    expect(md.trimEnd().endsWith(CLAUDE_MD_END)).toBe(true);
+    for (const name of ["AGENTS.md", "CLAUDE.md"]) {
+      const md = w[name]?.content ?? "";
+      expect(md.startsWith(CLAUDE_MD_START)).toBe(true);
+      expect(md).toContain(template(name).trimEnd());
+      expect(md.trimEnd().endsWith(CLAUDE_MD_END)).toBe(true);
+    }
     expect(r.stdout).toContain("Next: commit these files");
   });
 
@@ -67,14 +70,47 @@ describe("figdiff init", () => {
     const forced = written(init([ROOT, "--force"], deps({ "CLAUDE.md": md })))["CLAUDE.md"]?.content ?? "";
     expect(forced.startsWith("# My app\n\n" + CLAUDE_MD_START)).toBe(true);
     expect(forced).not.toContain("old rules");
-    expect(forced).toContain("# Design repository: instructions for Claude");
+    expect(forced).toContain("@AGENTS.md");
     expect(forced.endsWith(`${CLAUDE_MD_END}\n\nMore of my notes.\n`)).toBe(true);
   });
 
-  it("does not add the rules again to a CLAUDE.md copied by hand", () => {
-    const r = init([ROOT], deps({ "CLAUDE.md": template("CLAUDE.md") }));
+  it("does not add the rules again to a CLAUDE.md or AGENTS.md copied by hand", () => {
+    const r = init([ROOT], deps({ "CLAUDE.md": template("CLAUDE.md"), "AGENTS.md": template("AGENTS.md") }));
     expect(written(r)["CLAUDE.md"]).toBeUndefined();
-    expect(r.stdout).toContain("copied by hand");
+    expect(written(r)["AGENTS.md"]).toBeUndefined();
+    expect(r.stdout).toContain("CLAUDE.md                        already has the figdiff rules (copied by hand)");
+    expect(r.stdout).toContain("AGENTS.md                        already has the figdiff rules (copied by hand)");
+  });
+
+  it("keeps older figdiff rules copied into CLAUDE.md by hand, and says how to update them", () => {
+    const r = init([ROOT], deps({ "CLAUDE.md": "# Design repository: instructions for Claude\n\nOld rules.\n" }));
+    expect(written(r)["CLAUDE.md"]).toBeUndefined();
+    expect(written(r)["AGENTS.md"]).toBeDefined();
+    expect(r.stdout).toContain("replace them with @AGENTS.md");
+  });
+
+  it("adds the figdiff section to an existing AGENTS.md once, and updates it only with --force", () => {
+    const first = init([ROOT], deps({ "AGENTS.md": "# Agents\n\nRun npm test.\n" }));
+    const md = written(first)["AGENTS.md"]?.content ?? "";
+    expect(md.startsWith("# Agents\n\nRun npm test.\n\n" + CLAUDE_MD_START)).toBe(true);
+    expect(md).toContain("design first?");
+
+    expect(written(init([ROOT], deps({ "AGENTS.md": md })))["AGENTS.md"]).toBeUndefined();
+
+    const edited = md.replace("design first?", "design first, maybe?");
+    const kept = init([ROOT], deps({ "AGENTS.md": edited }));
+    expect(written(kept)["AGENTS.md"]).toBeUndefined();
+    expect(kept.stdout).toContain("AGENTS.md                        already has the figdiff section, kept (use --force to update it)");
+    expect(written(init([ROOT, "--force"], deps({ "AGENTS.md": edited })))["AGENTS.md"]?.content).toBe(md);
+  });
+
+  it("keeps the rules in AGENTS.md and has CLAUDE.md import them", () => {
+    const agents = template("AGENTS.md");
+    expect(agents).toContain("## Ask before you build UI: design first?");
+    for (const route of ["**Design first:**", "**Together:**", "**Code only:**"]) expect(agents).toContain(route);
+    expect(agents).toContain("already set a design route");
+    expect(template("AGENTS.md")).not.toMatch(/Claude(?! Code)/);
+    expect(template("CLAUDE.md")).toMatch(/^@AGENTS\.md$/m);
   });
 
   it("adds the hook to existing settings and keeps the rest", () => {

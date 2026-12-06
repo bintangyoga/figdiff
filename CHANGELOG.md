@@ -6,6 +6,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- `figdiff init` writes the figdiff rules to `AGENTS.md` too, so coding agents other than Claude follow them. The rules live only in `AGENTS.md`; the figdiff section of `CLAUDE.md` now imports it with `@AGENTS.md` and keeps a note on the Claude Code session hook. An existing `AGENTS.md` gets the figdiff section added once, like `CLAUDE.md`, and `--force` updates both. Repositories set up with an earlier `figdiff init` move to the new layout with `npx figdiff init --force`.
+- The rules ask the agent, before any visible change in code (even a renamed button label), which design route to take: design first in the `.figcraft` file, design and code together in one pull request, or code only. It is a question, not a gate: it is skipped when the repository's own instructions already set a route, when the request already says, when the change has no visible effect, when a bug fix brings the code back in line with the design (the pull request names the frame instead), or when no one can answer (code only). Missing `figcraft-cli` stops only design work, not code only work.
+
 - The website tells search engines and AI assistants what figdiff is: structured data (the app, its source code, the FAQ and, on docs pages, the article and its breadcrumb), `llms.txt` and `llms-full.txt`, every docs page as Markdown (for example `/docs/cli.md`), a `robots.txt` that names the main AI crawlers as welcome, and a sitemap with the date each page last changed. Two new questions in the FAQ: what figdiff does and how to install it.
 - The npm package's home page is now the website, with more keywords.
 
