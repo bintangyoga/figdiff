@@ -19,6 +19,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The website has a new look: white and glass buttons, headings and accents in a gradient of the diff colours (green, orange, red), thin moving lines behind the hero and the closing section, a "Why figdiff" section where you drag a line between a design review in screenshots and the same change read by figdiff, a row of the tools figdiff works with, a cream "Built for review" panel and a phone where the Claude chat plays itself. On a phone, the four steps now show each number beside its text. The `figdiff init` card no longer says "Coming in the next release", because 0.2.0 has it. The "Without figdiff" and "With figdiff" labels stay on their own side of the line, the four "Under the hood" cards have larger icons, and the code in the Claude chat wraps with its sentence.
 - The `/gh/` page says why it cannot show a design diff and what to do next: a missing pull request, branch or file (or a private repository), a pull request or comparison with no `.figcraft` file, a Git LFS file, a file that is not a FigCraft file, an empty repository, GitHub errors and network failures. Failed pages offer Try again, Open on GitHub and a box for another link.
 
+### Fixed
+
+- figcraft-cli is found again with FigCraft 0.19.0, whose download also holds a shell completion file named `figcraft-cli`. The Action (`images: true`), the Claude Code session hook from `figdiff init`, the GitLab CI template and the weekly compatibility check now take only `bin/figcraft-cli`, and the Action and the check no longer download the FigCraft server package as well. Repositories set up with `figdiff init` get the fixed hook with `npx figdiff init --force`.
+
 ## [0.2.0] - 2026-11-29
 
 ### Added

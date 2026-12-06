@@ -56,7 +56,7 @@ if [ "$installed" != "$version" ] || [ ! -x "$PREFIX/bin/figcraft-cli" ]; then
   (cd "$tmp" && sha256sum --check --status check.txt) || { log "checksum mismatch for $asset; not installing"; exit 1; }
   mkdir -p "$tmp/x"
   tar -xzf "$tmp/$asset" -C "$tmp/x"
-  cli="$(find "$tmp/x" -type f -name figcraft-cli | head -n 1)"
+  cli="$(find "$tmp/x" -type f -path '*/bin/figcraft-cli' | head -n 1)"
   if [ -z "$cli" ]; then
     log "figcraft-cli was not found in $asset"
     exit 1
