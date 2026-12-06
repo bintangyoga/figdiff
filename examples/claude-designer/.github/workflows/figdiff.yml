@@ -20,6 +20,6 @@ jobs:
           fetch-depth: 0 # figdiff needs the base commit to compare with
       - uses: bintangyoga/figdiff@main
         with:
-          version: 0.1.0
+          version: 0.2.0
           images: true
           host-images: true

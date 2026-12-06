@@ -19,7 +19,7 @@ Set these as `variables:` on the job (or as CI/CD variables).
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `FIGDIFF_VERSION` | `0.1.0` in the template | Version of the `figdiff` npm package. Keep it pinned for repeatable runs, or use `latest`. |
+| `FIGDIFF_VERSION` | `0.2.0` in the template | Version of the `figdiff` npm package. Keep it pinned for repeatable runs, or use `latest`. |
 | `FIGDIFF_FILES` | `**/*.figcraft` | Glob patterns (commas or new lines) of the files to look at. `*` stays inside a folder, `**` crosses folders. |
 | `FIGDIFF_COMMENT` | `true` | Set to `false` to write the reports and print the changes in the job log, without a note. |
 | `FIGDIFF_MAX_FILES` | `20` | Compare at most this many files per merge request. |

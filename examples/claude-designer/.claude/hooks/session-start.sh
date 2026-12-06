@@ -31,7 +31,7 @@ fi
 # Which FigCraft version? The one figdiff is tested with, unless FIGCRAFT_VERSION says otherwise.
 version="${FIGCRAFT_VERSION:-}"
 if [ -z "$version" ] && [ -x "$FIGDIFF_PREFIX/node_modules/.bin/figdiff" ]; then
-  # figdiff 0.2.0 and older have no --figcraft-version; they fall back to the newest release below.
+  # figdiff 0.1.0 and older have no --figcraft-version; they fall back to the newest release below.
   version="$("$FIGDIFF_PREFIX/node_modules/.bin/figdiff" --figcraft-version 2>/dev/null || true)"
 fi
 # Otherwise the newest release. The release API is not reachable from every cloud session,

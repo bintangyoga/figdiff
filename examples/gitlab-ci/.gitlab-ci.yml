@@ -17,7 +17,7 @@ figdiff:
           - "**/*.figcraft"
   variables:
     GIT_DEPTH: "0" # figdiff needs the base commit of the merge request
-    FIGDIFF_VERSION: "0.1.0" # pin a version for repeatable runs, or use "latest"
+    FIGDIFF_VERSION: "0.2.0" # pin a version for repeatable runs, or use "latest"
     FIGDIFF_HOME: /tmp/figdiff
     FIGDIFF_FILES: "**/*.figcraft" # glob patterns, separated by commas
     FIGDIFF_IMAGES: "false" # "true" renders before/after images (experimental, see the guide)
@@ -30,7 +30,7 @@ figdiff:
         repo="https://github.com/storytold/figcraft"
         version="$FIGCRAFT_VERSION"
         if [ -z "$version" ]; then
-          # The FigCraft release this figdiff is tested with (figdiff 0.2.0 and older: the newest release).
+          # The FigCraft release this figdiff is tested with (figdiff 0.1.0 and older: the newest release).
           version="$("$FIGDIFF_HOME/node_modules/.bin/figdiff" --figcraft-version 2>/dev/null || true)"
         fi
         if [ -z "$version" ]; then

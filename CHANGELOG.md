@@ -4,37 +4,29 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
-- `figdiff init` writes the figdiff rules to `AGENTS.md` too, so coding agents other than Claude follow them. The rules live only in `AGENTS.md`; the figdiff section of `CLAUDE.md` now imports it with `@AGENTS.md` and keeps a note on the Claude Code session hook. An existing `AGENTS.md` gets the figdiff section added once, like `CLAUDE.md`, and `--force` updates both. Repositories set up with an earlier `figdiff init` move to the new layout with `npx figdiff init --force`.
+- A template for design repositories where Claude makes design changes in a Claude Code cloud session and opens pull requests: a session hook that installs `figcraft-cli` from the official FigCraft release (checksum checked) and figdiff, rules for coding agents, and the Action workflow. See [Design changes from Claude](docs/claude-designer.md).
+- `figdiff init` writes that template into a repository: the session hook, the Claude settings, the Action workflow (pinned to the figdiff version), and the figdiff rules in `AGENTS.md`, so coding agents other than Claude follow them too. The rules live only in `AGENTS.md`; the figdiff section of `CLAUDE.md` imports it with `@AGENTS.md` and keeps a note on the Claude Code session hook. `init` keeps existing files, adds the figdiff section to an existing `AGENTS.md` or `CLAUDE.md` only once, and adds the hook to existing Claude settings. `--force` updates figdiff's own files and sections. Repositories that copied the template from `examples/claude-designer` before this release get the new layout with `npx figdiff init --force`.
 - The rules ask the agent, before any visible change in code (even a renamed button label), which design route to take: design first in the `.figcraft` file, design and code together in one pull request, or code only. It is a question, not a gate: it is skipped when the repository's own instructions already set a route, when the request already says, when the change has no visible effect, when a bug fix brings the code back in line with the design (the pull request names the frame instead), or when no one can answer (code only). Missing `figcraft-cli` stops only design work, not code only work.
-- Each figdiff release is tested with one FigCraft release, now 0.19.0, and installs that one: the GitHub Action (with `images: true`), the Claude Code session hook from `figdiff init` and the GitLab CI template ask the installed figdiff with the new `figdiff --figcraft-version`. Before, they took the newest FigCraft release. Choose another release with the Action's new `figcraft-version` input or the `FIGCRAFT_VERSION` variable. Repositories set up with `figdiff init` get the new hook with `npx figdiff init --force`; until then their hook still takes the newest release. The weekly compatibility check now tests both the tested and the newest FigCraft, and opens an issue when a newer one passes. Why: [docs/adr/0001-tested-figcraft-version.md](docs/adr/0001-tested-figcraft-version.md).
+- Each figdiff release is tested with one FigCraft release, now 0.19.0, and installs that one: the GitHub Action (with `images: true`), the Claude Code session hook from `figdiff init` and the GitLab CI template ask the installed figdiff with the new `figdiff --figcraft-version`. Before, they took the newest FigCraft release, and with figdiff 0.1.0 they still do. Choose another release with the Action's new `figcraft-version` input or the `FIGCRAFT_VERSION` variable. The weekly compatibility check now tests both the tested and the newest FigCraft, and opens an issue when a newer one passes. Why: [docs/adr/0001-tested-figcraft-version.md](docs/adr/0001-tested-figcraft-version.md).
+- A GitLab CI template that keeps one note with the design changes on each merge request, with HTML reports as job artifacts and, optionally, before/after pictures uploaded to the project. It is pinned to figdiff 0.2.0 and also works with 0.1.0. See the [GitLab CI guide](docs/gitlab.md).
 - `CONTEXT.md`, a short glossary of figdiff's terms (design file, visible change, design-first question, design route, tested FigCraft version).
 - The website tells search engines and AI assistants what figdiff is: structured data (the app, its source code, the FAQ and, on docs pages, the article and its breadcrumb), `llms.txt` and `llms-full.txt`, every docs page as Markdown (for example `/docs/cli.md`), a `robots.txt` that names the main AI crawlers as welcome, and a sitemap with the date each page last changed. Two new questions in the FAQ: what figdiff does and how to install it.
-- The npm package's home page is now the website, with more keywords.
-
 - The website's home page takes a GitHub link: paste or drop a repository, pull request, compare or `.figcraft` file address and it opens that design on the `/gh/` page. Links it cannot open (an issue, a commit, a gist, a GitLab or other site) get a message saying what works instead.
+- The npm package's home page is now the website, with more keywords.
 
 ### Changed
 
+- `figdiff --help` no longer calls figdiff "pre-alpha".
 - The website has a new look: white and glass buttons, headings and accents in a gradient of the diff colours (green, orange, red), thin moving lines behind the hero and the closing section, a "Why figdiff" section where you drag a line between a design review in screenshots and the same change read by figdiff, a row of the tools figdiff works with, a cream "Built for review" panel and a phone where the Claude chat plays itself. On a phone, the four steps now show each number beside its text. The `figdiff init` card no longer says "Coming in the next release", because 0.2.0 has it. The "Without figdiff" and "With figdiff" labels stay on their own side of the line, the four "Under the hood" cards have larger icons, and the code in the Claude chat wraps with its sentence.
 - The `/gh/` page says why it cannot show a design diff and what to do next: a missing pull request, branch or file (or a private repository), a pull request or comparison with no `.figcraft` file, a Git LFS file, a file that is not a FigCraft file, an empty repository, GitHub errors and network failures. Failed pages offer Try again, Open on GitHub and a box for another link.
 
 ### Fixed
 
-- figcraft-cli is found again with FigCraft 0.19.0, whose download also holds a shell completion file named `figcraft-cli`. The Action (`images: true`), the Claude Code session hook from `figdiff init`, the GitLab CI template and the weekly compatibility check now take only `bin/figcraft-cli`, and the Action and the check no longer download the FigCraft server package as well. Repositories set up with `figdiff init` get the fixed hook with `npx figdiff init --force`.
-
-## [0.2.0] - 2026-11-29
-
-### Added
-
-- A template for design repositories where Claude makes design changes in a Claude Code cloud session and opens pull requests: a session hook that installs `figcraft-cli` from the official FigCraft release (checksum checked) and figdiff, instructions for Claude, and the Action workflow. See [Design changes from Claude](docs/claude-designer.md).
-- `figdiff init` writes that template into a repository: the session hook, the Claude settings, the Action workflow (pinned to the figdiff version) and the figdiff section of `CLAUDE.md`. It keeps existing files, adds the figdiff section to an existing `CLAUDE.md` only once, and adds the hook to existing Claude settings. `--force` updates figdiff's own files.
-- A GitLab CI template that keeps one note with the design changes on each merge request, with HTML reports as job artifacts and, optionally, before/after pictures uploaded to the project. It works with figdiff 0.1.0, no new release needed. See the [GitLab CI guide](docs/gitlab.md).
-
-### Changed
-
-- `figdiff --help` no longer calls figdiff "pre-alpha".
+- figcraft-cli is found again with FigCraft 0.19.0, whose download also holds a shell completion file named `figcraft-cli`. The Action (`images: true`), the Claude Code session hook, the GitLab CI template and the weekly compatibility check now take only `bin/figcraft-cli`, and the Action and the check no longer download the FigCraft server package as well.
 
 ## [0.1.0] - 2026-11-28
 
