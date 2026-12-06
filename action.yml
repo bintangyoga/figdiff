@@ -66,7 +66,7 @@ runs:
       run: |
         version="$FIGCRAFT_VERSION"
         if [ -z "$version" ]; then
-          # figdiff 0.2.0 and older have no --figcraft-version; they fall back to the newest release.
+          # figdiff 0.1.0 and older have no --figcraft-version; they fall back to the newest release.
           version="$("$RUNNER_TEMP/figdiff/node_modules/.bin/figdiff" --figcraft-version 2>/dev/null || true)"
         fi
         mkdir -p "$RUNNER_TEMP/figcraft"

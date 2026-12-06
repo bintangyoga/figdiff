@@ -60,6 +60,6 @@ The [home page](/#try) compares two files in your browser. Your files are not up
 
 ## Things to know
 
-- figdiff 0.1.0 is the first stable release. Option names and the JSON format may still change before 1.0, so pin a version in CI (for example `figdiff@0.1.0`).
+- figdiff 0.2.0 is the current release (0.1.0 was the first stable one). Option names and the JSON format may still change before 1.0, so pin a version in CI (for example `figdiff@0.2.0`).
 - Layers are matched by id. See [compatibility](/docs/compatibility/) for what has been checked.
 - figdiff is an independent project and is not affiliated with FigCraft.
