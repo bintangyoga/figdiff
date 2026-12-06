@@ -48,7 +48,7 @@ The hook installs the newest FigCraft release by default, the same one the Actio
 
 The `AGENTS.md` in the template asks the coding agent to:
 
-- before it builds or changes a screen, page or component in code, ask once whether the design should be done first in the `.figcraft` file. It is a question, not a gate: the agent skips it when the request already says, when the change has no visible effect, or when no one can answer, and then says in the pull request that the design file was not updated. In a repository that only holds design files, every request is a design change;
+- before any visible change in code (a new screen, a layout, a colour, even a renamed button label), ask once which design route to take: **design first** in the `.figcraft` file, **together** with the code in one pull request, or **code only** (the pull request then says the design file was not updated). It is a question, not a gate. The agent does not ask when your repository's own instructions already set a route (for example "In this repository, always design first" in your `AGENTS.md`), when the request already says, when the change has no visible effect, when a bug fix brings the code back in line with the existing design (it names the frame it matched instead), or when no one can answer (then it takes code only). In a repository that only holds design files, every request is a design change;
 - work on its own branch, one request per pull request;
 - change layers in place (`node.set`, `text.set`) instead of deleting and redrawing them, because figdiff matches layers by their ids;
 - check with `figdiff <file> --against origin/main` that every change was asked for, and look at an exported PNG before opening the pull request;
@@ -58,7 +58,7 @@ Edit `AGENTS.md` to add your own rules, such as which colours or components to u
 
 ## Other coding agents
 
-`AGENTS.md` is read by many coding agents, so the same rules work outside Claude. The session hook only runs in Claude Code cloud sessions; elsewhere, install figdiff from npm and `figcraft-cli` from the [FigCraft release](https://github.com/storytold/figcraft/releases). The agent checks for both and says so if they are missing.
+`AGENTS.md` is read by many coding agents, so the same rules work outside Claude. The session hook only runs in Claude Code cloud sessions; elsewhere, install figdiff from npm and `figcraft-cli` from the [FigCraft release](https://github.com/storytold/figcraft/releases). The agent checks for both and says so if they are missing; `figcraft-cli` is only needed for design work, so code only work goes on without it.
 
 ## Limits
 

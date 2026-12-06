@@ -105,7 +105,10 @@ describe("figdiff init", () => {
   });
 
   it("keeps the rules in AGENTS.md and has CLAUDE.md import them", () => {
-    expect(template("AGENTS.md")).toContain("## Ask before you build UI: design first?");
+    const agents = template("AGENTS.md");
+    expect(agents).toContain("## Ask before you build UI: design first?");
+    for (const route of ["**Design first:**", "**Together:**", "**Code only:**"]) expect(agents).toContain(route);
+    expect(agents).toContain("already set a design route");
     expect(template("AGENTS.md")).not.toMatch(/Claude(?! Code)/);
     expect(template("CLAUDE.md")).toMatch(/^@AGENTS\.md$/m);
   });
