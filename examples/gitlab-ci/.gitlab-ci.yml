@@ -40,7 +40,7 @@ figdiff:
           && awk -v f="$asset" '$2 == f' "$dir/sha256sums.txt" > "$dir/check.txt" && [ -s "$dir/check.txt" ] \
           && (cd "$dir" && sha256sum --check --status check.txt); then
           tar -xzf "$dir/$asset" -C "$dir"
-          FIGCRAFT_CLI="$(find "$dir" -type f -name figcraft-cli | head -n 1)"
+          FIGCRAFT_CLI="$(find "$dir" -type f -path '*/bin/figcraft-cli' | head -n 1)"
           chmod +x "$FIGCRAFT_CLI"
           export FIGCRAFT_CLI
           echo "Using figcraft-cli $version"
