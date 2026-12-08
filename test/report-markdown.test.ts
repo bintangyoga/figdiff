@@ -24,12 +24,36 @@ describe("formatMarkdown", () => {
     ]);
     expect(md).toContain("### Page `P`");
     expect(md).toContain("#### Frame `F`");
-    expect(md).toContain("- ✏️ `*Bold* [x](http://evil)` width: `10` → `12`");
+    expect(md).toContain("- ✏️ `*Bold* [x](http://evil)` `width`: `10` → `12`");
   });
 
   it("handles backticks in names", () => {
     expect(code("a`b")).toBe("``a`b``");
+    expect(code("a``b")).toBe("```a``b```");
     expect(code("`x`")).toBe("`` `x` ``");
+  });
+
+  it("uses a valid code span for an empty name or value", () => {
+    expect(code("")).toBe("` `");
+  });
+
+  it("keeps file-controlled types, property names and token details in code spans", () => {
+    const md = formatMarkdown(
+      [
+        {
+          kind: "modified",
+          id: "3",
+          path: "App › P › F › Node",
+          trail: ["P", "F", "Node"],
+          props: [{ prop: "*width* [x](http://evil)", from: 10, to: 12 }],
+        },
+        { kind: "added", id: "4", path: "App › P › F › New", trail: ["P", "F", "New"], type: "*frame* [x](http://evil)" },
+      ],
+      [{ kind: "added", entity: "variable", id: "v1", name: "space/s", detail: "Theme *x* [y](http://evil)" }],
+    );
+    expect(md).toContain("`*width* [x](http://evil)`: `10` → `12`");
+    expect(md).toContain("(`*frame* [x](http://evil)`) added");
+    expect(md).toContain("(`Theme *x* [y](http://evil)`)");
   });
 });
 
