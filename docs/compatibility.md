@@ -6,6 +6,7 @@ Each figdiff release is tested with one FigCraft release, and installs that one 
 
 | FigCraft | Document `version` | Parsing and diff | Image rendering (`figcraft-cli`) | Notes |
 | --- | --- | --- | --- | --- |
+| 0.20.0 | 1 (compact form) | figdiff reads its compact form from the next release; the compatibility check covers it | `figcraft-cli` 0.19.0 and older cannot read files saved by 0.20.0 | Saves repeated vectors and mirrored instance layers in a compact form, see [format-notes.md](format-notes.md#compact-form-figcraft-0200). figdiff 0.2.0 and older report noise (vectors and instance layers changed) when comparing a file saved by 0.19.0 with the same file saved by 0.20.0 |
 | 0.19.0 | 1 | Passes the compatibility check on all 5 FigCraft examples (ids stable, no noise on re-save) | Not checked by eye | **Tested version** from the next figdiff release. Its download also holds a shell completion file named `figcraft-cli`; figdiff takes `bin/figcraft-cli` |
 | 0.18.1 | 1 | Passes the compatibility check on all 5 FigCraft examples | Used by Claude Code cloud sessions since Nov 2026 | |
 | 0.17.0 | 1 | Passes the weekly [compatibility check](../.github/workflows/compat.yml) on all 5 FigCraft examples (ids stable, no noise on re-save) | Tested in CI on the Ridgeline onboarding example | Images checked by eye on one file |

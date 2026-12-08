@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Files saved by FigCraft 0.20.0 compare correctly. FigCraft 0.20.0 can save `.figcraft` files in a compact form, with repeated vector networks in a shared table and an instance's layers stored as differences from the component's. figdiff now reads that form the same as the full one, so re-saving a file with FigCraft 0.20.0 no longer shows vectors and instance layers as changed. See [format notes](docs/format-notes.md#compact-form-figcraft-0200).
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

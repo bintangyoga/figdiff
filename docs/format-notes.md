@@ -68,3 +68,15 @@ Found by re-saving FigCraft's examples with `figcraft-cli convert` (FigCraft 0.1
 | `layout` without `content_align` | `layout.content_align: "auto"` on every auto layout |
 
 Only values equal to the default are ignored.
+
+## Compact form (FigCraft 0.20.0)
+
+From FigCraft 0.20.0, `document.json` can use a compact form (FigCraft's `crates/format/src/compact`). Documents without repeated vectors or mirrored layers are written exactly as before, and the compact form is still document `version: 1`. figdiff turns it back into the full form before comparing (`src/parser/compact.ts`), so a file compares the same whichever FigCraft saved it:
+
+| Compact form | Full form |
+| --- | --- |
+| A vector network used by more than one layer is stored once in a top-level `vectors` list; each layer has `vectorRef` (its index) | `network` on each vector layer |
+| A layer that mirrors another (an instance's layers mirror its component's) is `"mirror": true` with `id`, `source`, `parent`, `children`, and only the fields that differ from the source layer | The whole layer, with `source` |
+| A mirror whose kind differs from its source has `kind` (for example `{"type": "text", "characters": ...}`) or `vectorRef` | The kind's keys on the layer |
+
+A mirror writes a field whenever it differs from its source, even at its default value (for example `visible: true` under a hidden source layer). The full form leaves defaults out, so figdiff drops them too. Older FigCraft releases, including the `figcraft-cli` that renders images, cannot read the compact form.
