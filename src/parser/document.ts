@@ -1,5 +1,6 @@
 import type { DesignNode } from "../diff/types.js";
 import { dropDefaults } from "./defaults.js";
+import { expandCompactDocument } from "./compact.js";
 
 type Raw = Record<string, unknown>;
 
@@ -28,14 +29,15 @@ export function normalize(value: unknown): unknown {
  * - each node lists child ids in `children`; the root of the tree is each page in `pages`
  * - numeric ids; `next_id` is the id counter
  *
- * See docs/format-notes.md.
+ * The compact form FigCraft 0.20.0 writes (mirror layers, a shared vector table) is expanded first,
+ * so it gives the same tree as the full form. See docs/format-notes.md.
  */
 export function documentToTree(doc: unknown): DesignNode {
   if (doc === null || typeof doc !== "object") throw new Error("document.json is not an object");
-  const d = doc as Raw;
-  if (d.format !== "figcraft") {
-    throw new Error(`Not a FigCraft document (format: ${JSON.stringify(d.format)})`);
+  if ((doc as Raw).format !== "figcraft") {
+    throw new Error(`Not a FigCraft document (format: ${JSON.stringify((doc as Raw).format)})`);
   }
+  const d = expandCompactDocument(doc as Raw);
   const nodes = d.nodes as Record<string, Raw> | undefined;
   const pages = d.pages as unknown[] | undefined;
   if (!nodes || typeof nodes !== "object" || !Array.isArray(pages)) {
