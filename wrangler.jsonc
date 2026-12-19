@@ -6,6 +6,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "routes": [{ "pattern": "figdiff.bintangyoga.dev", "custom_domain": true }],
+  // Wajib ada agar build preview branch (wrangler preview) jalan.
+  "previews": {},
   "assets": {
     "directory": "./site/dist",
     "binding": "ASSETS",
