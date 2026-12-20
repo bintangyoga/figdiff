@@ -4,15 +4,17 @@ import { formatSummary, formatValue } from "./report.js";
 
 const SEP = " › ";
 
-/** Layer names and values come from the file, so they are put in code spans and never interpreted as Markdown. */
+/** Text from the file goes into adaptive code spans, so backticks and Markdown punctuation are never interpreted. */
 export function code(text: string): string {
   const flat = text.replace(/\s+/g, " ").trim();
   const longest = Math.max(0, ...(flat.match(/`+/g) ?? []).map((m) => m.length));
   const fence = "`".repeat(longest + 1);
-  return `${fence}${flat.startsWith("`") || flat.endsWith("`") ? ` ${flat} ` : flat}${fence}`;
+  const content = flat === "" ? " " : flat;
+  return `${fence}${content.startsWith("`") || content.endsWith("`") ? ` ${content} ` : content}${fence}`;
 }
 
-const prop = (p: { prop: string; from: unknown; to: unknown }) => `${p.prop}: ${code(formatValue(p.from))} → ${code(formatValue(p.to))}`;
+const prop = (p: { prop: string; from: unknown; to: unknown }) =>
+  `${code(p.prop)}: ${code(formatValue(p.from))} → ${code(formatValue(p.to))}`;
 
 function line(c: Change, label: string): string[] {
   const note = c.instances ? ` _(component used by ${c.instances} instance${c.instances === 1 ? "" : "s"})_` : "";
@@ -23,9 +25,9 @@ function lineOnly(c: Change, label: string): string[] {
   const name = code(label);
   switch (c.kind) {
     case "added":
-      return [`- ➕ ${name} (${c.type}) added`];
+      return [`- ➕ ${name} (${code(c.type)}) added`];
     case "removed":
-      return [`- ➖ ${name} (${c.type}) removed`];
+      return [`- ➖ ${name} (${code(c.type)}) removed`];
     case "moved":
       return [`- ↪️ ${name} moved from ${code(c.fromTrail.join(SEP) || "(root)")}`];
     case "reordered":
@@ -39,7 +41,7 @@ function tokenLine(t: TokenChange): string[] {
   const name = code(`${t.entity} ${t.name}`);
   if (t.kind !== "modified") {
     const sign = t.kind === "added" ? "➕" : "➖";
-    return [`- ${sign} ${name} ${t.kind}${t.detail ? ` (${t.detail})` : ""}`];
+    return [`- ${sign} ${name} ${t.kind}${t.detail ? ` (${code(t.detail)})` : ""}`];
   }
   return t.props.map((p) => `- ✏️ ${name} ${prop(p)}`);
 }
