@@ -1,5 +1,5 @@
 import type { DesignNode } from "../diff/types.js";
-import { dropDefaults } from "./defaults.js";
+import { dropBookkeeping, dropDefaults } from "./defaults.js";
 import { expandCompactDocument } from "./compact.js";
 
 type Raw = Record<string, unknown>;
@@ -56,7 +56,7 @@ export function documentToTree(doc: unknown): DesignNode {
     for (const [k, v] of Object.entries(raw)) {
       if (!STRUCTURAL_KEYS.has(k)) all[k] = normalize(v);
     }
-    const props = dropDefaults(all);
+    const props = dropBookkeeping(dropDefaults(all));
     const children = Array.isArray(raw.children) ? raw.children.map(build) : [];
     return {
       id: key,

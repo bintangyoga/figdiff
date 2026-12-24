@@ -6,8 +6,9 @@ Each figdiff release is tested with one FigCraft release, and installs that one 
 
 | FigCraft | Document `version` | Parsing and diff | Image rendering (`figcraft-cli`) | Notes |
 | --- | --- | --- | --- | --- |
-| 0.20.0 | 1 (compact form) | figdiff reads its compact form from the next release; the compatibility check covers it | `figcraft-cli` 0.19.0 and older cannot read files saved by 0.20.0 | Saves repeated vectors and mirrored instance layers in a compact form, see [format-notes.md](format-notes.md#compact-form-figcraft-0200). figdiff 0.2.0 and older report noise (vectors and instance layers changed) when comparing a file saved by 0.19.0 with the same file saved by 0.20.0 |
-| 0.19.0 | 1 | Passes the compatibility check on all 5 FigCraft examples (ids stable, no noise on re-save) | Not checked by eye | **Tested version** from the next figdiff release. Its download also holds a shell completion file named `figcraft-cli`; figdiff takes `bin/figcraft-cli` |
+| 0.21.0 | 1 (compact form) | From figdiff 0.2.1. Passes the compatibility check on all 5 FigCraft examples (ids stable, no noise on re-save) | A frame of each example renders the same before and after a re-save (checked by the compatibility check, not by eye) | **Tested version** of figdiff 0.2.1. Adds a token (`guid`) to new layers and a mark to renamed ones, which figdiff ignores, see [format-notes.md](format-notes.md#added-in-figcraft-0210) |
+| 0.20.0 | 1 (compact form) | From figdiff 0.2.1. Passes the compatibility check on all 5 FigCraft examples | `figcraft-cli` 0.19.0 and older cannot read files saved by 0.20.0 | Saves repeated vectors and mirrored instance layers in a compact form, see [format-notes.md](format-notes.md#compact-form-figcraft-0200). figdiff 0.2.0 and older report noise (vectors and instance layers changed) when comparing a file saved by 0.19.0 with the same file saved by 0.20.0 |
+| 0.19.0 | 1 | Passes the compatibility check on all 5 FigCraft examples (ids stable, no noise on re-save) | Not checked by eye | Tested version of figdiff 0.2.0. Its download also holds a shell completion file named `figcraft-cli`; figdiff takes `bin/figcraft-cli` |
 | 0.18.1 | 1 | Passes the compatibility check on all 5 FigCraft examples | Used by Claude Code cloud sessions since Nov 2026 | |
 | 0.17.0 | 1 | Passes the weekly [compatibility check](../.github/workflows/compat.yml) on all 5 FigCraft examples (ids stable, no noise on re-save) | Tested in CI on the Ridgeline onboarding example | Images checked by eye on one file |
 | older / newer | | Not tested | Not tested | |
@@ -22,7 +23,8 @@ Each figdiff release is tested with one FigCraft release, and installs that one 
 figdiff matches nodes by id, so this was the biggest open question. `scripts/compat-check.mjs` (run by the Compatibility workflow weekly, on demand, and when the parser changes) takes FigCraft's own examples and, using the real `figcraft-cli`:
 
 1. re-saves each file with `figcraft-cli convert` and checks that figdiff reports nothing, and
-2. renames one node with `figcraft-cli run` and checks that the rename is reported and nothing is added, removed or moved.
+2. renames one node with `figcraft-cli run` and checks that the rename is reported and nothing is added, removed or moved, and
+3. renders the first frame of the file and of its re-saved copy with `figcraft-cli export` and checks that the images are the same.
 
 Result with FigCraft 0.17.0: ids are kept in all 5 example files. Re-saving does add defaults, which figdiff ignores (see "Values FigCraft adds on save" in [format-notes.md](format-notes.md)). Applying an edit headlessly re-measures text and auto layout, which can move sizes by a fraction of a pixel; those show up as extra property changes (see the open issue about a size tolerance).
 

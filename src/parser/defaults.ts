@@ -21,3 +21,20 @@ export function dropDefaults(props: Raw): Raw {
   }
   return out;
 }
+
+/** The mark FigCraft 0.21.0 leaves in a layer's `plugin_data` when it is renamed by hand. */
+const NAMED_BY_HAND = "figcraft.named";
+
+/**
+ * Remove what FigCraft 0.21.0 and later note on a layer for themselves, which says nothing about the design:
+ * `guid` (a random token, new for every copy) and the "renamed by hand" mark. The new name is still reported.
+ */
+export function dropBookkeeping(props: Raw): Raw {
+  const { guid: _guid, ...out } = props;
+  if (isObject(out.plugin_data) && NAMED_BY_HAND in out.plugin_data) {
+    const { [NAMED_BY_HAND]: _named, ...rest } = out.plugin_data;
+    if (Object.keys(rest).length > 0) out.plugin_data = rest;
+    else delete out.plugin_data;
+  }
+  return out;
+}
