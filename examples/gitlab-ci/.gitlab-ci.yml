@@ -17,7 +17,7 @@ figdiff:
           - "**/*.figcraft"
   variables:
     GIT_DEPTH: "0" # figdiff needs the base commit of the merge request
-    FIGDIFF_VERSION: "0.2.0" # pin a version for repeatable runs, or use "latest"
+    FIGDIFF_VERSION: "0.2.1" # pin a version for repeatable runs, or use "latest"
     FIGDIFF_HOME: /tmp/figdiff
     FIGDIFF_FILES: "**/*.figcraft" # glob patterns, separated by commas
     FIGDIFF_IMAGES: "false" # "true" renders before/after images (experimental, see the guide)

@@ -42,7 +42,7 @@ A `.figcraft` file is a zip archive containing:
 ## What figdiff does with this
 
 1. Builds a tree: document → pages → nodes, following `children`.
-2. Compares nodes by id; every key except `id`, `name`, `type`, `children` and `parent` is a compared property.
+2. Compares nodes by id; every key except `id`, `name`, `type`, `children`, `parent` and `guid` is a compared property.
 3. Reports added, removed, moved (different parent) and modified nodes.
 
 ## Still to find out
@@ -80,3 +80,14 @@ From FigCraft 0.20.0, `document.json` can use a compact form (FigCraft's `crates
 | A mirror whose kind differs from its source has `kind` (for example `{"type": "text", "characters": ...}`) or `vectorRef` | The kind's keys on the layer |
 
 A mirror writes a field whenever it differs from its source, even at its default value (for example `visible: true` under a hidden source layer). The full form leaves defaults out, so figdiff drops them too. Older FigCraft releases, including the `figcraft-cli` that renders images, cannot read the compact form.
+
+## Added in FigCraft 0.21.0
+
+Found by reading FigCraft's source (`crates/doc/src/node.rs`, `crates/format/src/compact`) and by running the compatibility check. Still document `version: 1`, and re-saving an older file adds none of these.
+
+| Key | What it is | In figdiff |
+| --- | --- | --- |
+| `guid` on a layer | A random token (32 hex digits) given to every new or copied layer. Layers from older files have none | Ignored |
+| `plugin_data["figcraft.named"]` | `"1"` on a layer renamed by hand | Ignored; the new `name` is reported |
+| `repeat`, `docs_url`, `markdown` on a layer | A group's repeat, a component's documentation link, a document frame's Markdown source | Compared like any other property |
+| `plugin_data` on the document | Data plugins store for the whole file | Not compared |

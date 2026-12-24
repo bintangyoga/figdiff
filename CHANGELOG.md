@@ -4,9 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-25
+
+### Changed
+
+- The FigCraft release figdiff is tested with, and installs, is now 0.21.0 (was 0.19.0). `figcraft-cli` 0.19.0 cannot read files saved by FigCraft 0.20.0 or later, so the GitHub Action, the Claude Code session hook and the GitLab template could not make before/after images of them. The compatibility check now also renders a frame of every example before and after a re-save.
+
 ### Fixed
 
-- Files saved by FigCraft 0.20.0 compare correctly. FigCraft 0.20.0 can save `.figcraft` files in a compact form, with repeated vector networks in a shared table and an instance's layers stored as differences from the component's. figdiff now reads that form the same as the full one, so re-saving a file with FigCraft 0.20.0 no longer shows vectors and instance layers as changed. See [format notes](docs/format-notes.md#compact-form-figcraft-0200).
+- Files saved by FigCraft 0.20.0 and later compare correctly. FigCraft 0.20.0 can save `.figcraft` files in a compact form, with repeated vector networks in a shared table and an instance's layers stored as differences from the component's. figdiff now reads that form the same as the full one, so re-saving a file with a newer FigCraft no longer shows vectors and instance layers as changed. See [format notes](docs/format-notes.md#compact-form-figcraft-0200).
+- What FigCraft 0.21.0 notes on a layer for itself is not listed as a design change: the random token of a new or copied layer (`guid`), and the mark on a layer renamed by hand (`figcraft.named` in `plugin_data`). The new name is still reported.
+- `--markdown` puts every text that comes from the design file (property names, layer types and token details, not only layer names and values) in code spans, so backticks and Markdown punctuation show as they are. Thanks to sanketpatel32 (#20).
 
 ## [0.2.0] - 2026-12-06
 
