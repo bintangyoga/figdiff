@@ -6,12 +6,13 @@
 //   1. re-save:  figcraft-cli convert  a.figcraft -> b.figcraft ; figdiff a b must report nothing
 //   2. one edit: figcraft-cli run (rename one node) ; figdiff must report the rename, with nothing added, removed or moved
 //   3. positions: figdiff asks figcraft-cli where that node is, for highlighting changes in HTML reports (informational)
+//   4. images: the first top-level frame renders from the file and from its re-saved copy, and looks the same
 // It needs `npm run build` first. The exit code is 1 when any check fails.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { parseFigcraft } from "../dist/index.js";
+import { compareImages, decodePng, parseFigcraft } from "../dist/index.js";
 import { createCliRenderer } from "../dist/render/figcraft-cli.js";
 
 const [cli, examplesDir, reportPath] = process.argv.slice(2);
@@ -69,7 +70,7 @@ for (const file of readdirSync(examplesDir)
   .filter((f) => f.endsWith(".figcraft"))
   .sort()) {
   const src = join(examplesDir, file);
-  const row = { file, resave: "", edit: "", bounds: "" };
+  const row = { file, resave: "", edit: "", bounds: "", image: "" };
 
   // 1. a plain re-save must not look like a change
   try {
@@ -158,6 +159,28 @@ for (const file of readdirSync(examplesDir)
   } catch (e) {
     row.bounds = `not available: ${oneLine(e)}`;
   }
+
+  // 4. images of the changed frames need this figcraft-cli to read what this FigCraft saves
+  try {
+    const page = parseFigcraft(src).children.find((p) => p.children.length > 0);
+    const frame = page?.children[0];
+    if (!frame) throw new Error("no top-level frame");
+    const renderer = createCliRenderer(cli);
+    const [a, b] = [src, join(work, `resaved-${file}`)].map((f) => {
+      const png = renderer.renderFrame(f, page.name, frame.name, 1);
+      if (!png) throw new Error(renderer.lastError || "frame not rendered");
+      return decodePng(png);
+    });
+    const { changedPixels } = compareImages(a, b);
+    if (changedPixels === 0) row.image = `ok (${a.width}×${a.height}, same after re-save)`;
+    else {
+      failed++;
+      row.image = `**${changedPixels} pixels differ** after re-save`;
+    }
+  } catch (e) {
+    failed++;
+    row.image = `**error**: ${oneLine(e)}`;
+  }
   rows.push(row);
 }
 
@@ -166,9 +189,11 @@ const md = [
   ``,
   `figcraft-cli: \`${version}\``,
   ``,
-  `| File | Re-saved by FigCraft | One rename by FigCraft (ids kept) | Node positions |`,
-  `| --- | --- | --- | --- |`,
-  ...rows.map((r) => `| ${basename(r.file)} | ${r.resave} | ${r.edit} | ${String(r.bounds).replace(/\|/g, "/")} |`),
+  `| File | Re-saved by FigCraft | One rename by FigCraft (ids kept) | Node positions | Image |`,
+  `| --- | --- | --- | --- | --- |`,
+  ...rows.map(
+    (r) => `| ${[basename(r.file), r.resave, r.edit, r.bounds, r.image].map((c) => String(c).replace(/\|/g, "/")).join(" | ")} |`,
+  ),
   ``,
   failed === 0 ? `All ${rows.length} files passed.` : `${failed} check(s) failed.`,
   ...(details.length ? [``, `### Examples of what changed on re-save`, ``, ...details] : []),

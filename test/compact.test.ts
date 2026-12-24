@@ -81,6 +81,27 @@ describe("compact documents (FigCraft 0.20.0)", () => {
     expect(expanded["6"]).toEqual({ ...full.nodes["6"], network: other });
   });
 
+  it("reads the layer fields FigCraft 0.21.0 added", () => {
+    const withNodes = (nodes: Record<string, unknown>) => expandCompactDocument({ ...compact, nodes }).nodes as Record<string, unknown>;
+    const repeat = { kind: "circle", count: 6 };
+    const component = { ...full.nodes["2"], guid: "a".repeat(32), docs_url: "https://example.com", markdown: "# Card", repeat };
+
+    // The mirror's own values win over the ones it takes from its source.
+    const mirror = { mirror: true, id: 5, source: 2, parent: 1, guid: "b".repeat(32), docs_url: null, markdown: "# Mine", repeat: null };
+    const instance = withNodes({ ...compact.nodes, "2": component, "5": mirror })["5"] as Record<string, unknown>;
+    expect(instance).toMatchObject({ guid: "b".repeat(32), markdown: "# Mine" });
+    expect(instance).not.toHaveProperty("docs_url");
+    expect(instance).not.toHaveProperty("repeat");
+
+    // They belong to the layer, not to its kind, so a mirror of another kind keeps its source's.
+    const other = { mirror: true, id: 5, source: 2, parent: 1, kind: { type: "instance", component: 2 } };
+    expect(withNodes({ ...compact.nodes, "2": component, "5": other })["5"]).toMatchObject({
+      type: "instance",
+      markdown: "# Card",
+      repeat,
+    });
+  });
+
   it("reports broken references", () => {
     const withNodes = (nodes: Record<string, unknown>) => () => expandCompactDocument({ ...compact, nodes });
     expect(withNodes({ "2": { mirror: true, id: 2, source: 3 }, "3": { mirror: true, id: 3, source: 2 } })).toThrow(/cycle/);

@@ -8,6 +8,7 @@ const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null &
  */
 const LAYER_KEYS = new Set([
   "id",
+  "guid",
   "name",
   "parent",
   "children",
@@ -32,6 +33,7 @@ const LAYER_KEYS = new Set([
   "is_mask",
   "mask_type",
   "show_mask",
+  "repeat",
   "grids",
   "exports",
   "interactions",
@@ -53,9 +55,11 @@ const LAYER_KEYS = new Set([
   "plugin_data",
   "annotations",
   "code_links",
+  "docs_url",
   "dev_resources",
   "measurements",
   "board",
+  "markdown",
 ]);
 
 /**
@@ -64,6 +68,7 @@ const LAYER_KEYS = new Set([
  * it out. Dropping these keeps both forms the same for the diff.
  */
 const LAYER_DEFAULTS: Raw = {
+  guid: "0".repeat(32),
   guides: [],
   visible: true,
   locked: false,
@@ -94,6 +99,7 @@ const LAYER_DEFAULTS: Raw = {
   is_mask: false,
   mask_type: "alpha",
   show_mask: false,
+  repeat: null,
   grids: [],
   exports: [],
   interactions: [],
@@ -115,9 +121,11 @@ const LAYER_DEFAULTS: Raw = {
   plugin_data: {},
   annotations: [],
   code_links: [],
+  docs_url: null,
   dev_resources: [],
   measurements: [],
   board: null,
+  markdown: null,
 };
 
 function sameValue(a: unknown, b: unknown): boolean {
